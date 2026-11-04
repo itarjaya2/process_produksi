@@ -18,92 +18,60 @@
             display: block;
         }
 
-        .stat-card {
-            border-radius: 10px;
-            padding: 18px 20px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            border: 1px solid transparent;
-            height: 100%;
+        .employee-summary-card,
+        .employee-list-card {
+            border: 1px solid #e8e9ed;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(50, 50, 93, .04);
         }
 
-        .stat-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 10px;
-            display: flex;
+        .employee-summary-icon {
+            width: 42px;
+            height: 42px;
+            font-size: 21px;
+        }
+
+        .employee-summary-icon.avatar-initial {
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
         }
 
-        .stat-icon span {
-            font-size: 24px;
-        }
-
-        .stat-value {
-            font-size: 24px;
-            font-weight: 700;
-            line-height: 1.1;
-            margin-bottom: 2px;
-        }
-
-        .stat-label {
-            font-size: 12px;
-            color: #a1acb8;
-            font-weight: 500;
-        }
-
-        .stat-total {
-            background: #f0f1ff;
-            border-color: #e2e3fd;
-        }
-
-        .stat-total .stat-icon {
-            background: #e2e3fd;
-        }
-
-        .stat-total .stat-icon span,
-        .stat-total .stat-value {
+        .avatar-initial.employee-summary-icon-total {
+            background: #f1f1ff;
             color: #696cff;
         }
 
-        .stat-aktif {
-            background: #f0faf4;
-            border-color: #c3e6cb;
+        .avatar-initial.employee-summary-icon-active {
+            background: #edf7ef;
+            color: #347a45;
         }
 
-        .stat-aktif .stat-icon {
-            background: #c3e6cb;
+        .avatar-initial.employee-summary-icon-inactive {
+            background: #f1f2f4;
+            color: #596273;
         }
 
-        .stat-aktif .stat-icon span,
-        .stat-aktif .stat-value {
-            color: #28a745;
+        .employee-summary-value {
+            color: #434455;
+            font-size: 22px;
+            font-weight: 600;
+            line-height: 1.2;
         }
 
-        .stat-nonaktif {
-            background: #fff5f5;
-            border-color: #f5c6cb;
-        }
-
-        .stat-nonaktif .stat-icon {
-            background: #f5c6cb;
-        }
-
-        .stat-nonaktif .stat-icon span,
-        .stat-nonaktif .stat-value {
-            color: #dc3545;
+        .employee-list-error {
+            border: 1px solid #f1d5d7;
+            background: #fff7f7;
+            color: #a9444d;
         }
 
         .filter-chip {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            background: #f0f1ff;
-            color: #696cff;
-            border: 1px solid #e2e3fd;
+            background: #f1f1ff;
+            color: #595bd4;
+            border: 1px solid #e7e8ff;
             border-radius: 20px;
             padding: 3px 12px;
             font-size: 12px;
@@ -112,9 +80,9 @@
         }
 
         .filter-chip-clear {
-            background: #fff5f5;
-            color: #dc3545;
-            border-color: #f5c6cb;
+            background: #f1f2f4;
+            color: #596273;
+            border-color: #e5e7eb;
         }
 
         .table>thead>tr>th {
@@ -150,59 +118,58 @@
         .badge-npk {
             display: inline-block;
             padding: 3px 9px;
-            border-radius: 6px;
+            border-radius: 5px;
             font-size: 11px;
             font-weight: 600;
         }
 
         .badge-dept {
-            background: #eef0ff;
-            color: #696cff;
+            background: #f1f1ff;
+            color: #595bd4;
         }
 
         .badge-npk {
-            background: #f0faf4;
-            color: #28a745;
-            font-weight: 700;
-            letter-spacing: .3px;
+            background: #f5f2ff;
+            color: #6555a5;
+            letter-spacing: .2px;
         }
 
         .status-pill {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            border-radius: 20px;
-            padding: 3px 11px;
-            font-size: 11px;
+            border-radius: 5px;
+            padding: 4px 9px;
+            font-size: 12px;
             font-weight: 600;
-            border: 1px solid transparent;
+            line-height: 1.2;
+            white-space: nowrap;
         }
 
         .status-dot {
-            width: 6px;
-            height: 6px;
+            width: 7px;
+            height: 7px;
+            flex: 0 0 7px;
             border-radius: 50%;
             display: inline-block;
         }
 
         .status-aktif {
-            background: #f0faf4;
-            color: #28a745;
-            border-color: #c3e6cb;
+            background: #edf7ef;
+            color: #347a45;
         }
 
         .status-aktif .status-dot {
-            background: #28a745;
+            background: #4f8a5b;
         }
 
         .status-nonaktif {
-            background: #fff5f5;
-            color: #dc3545;
-            border-color: #f5c6cb;
+            background: #f1f2f4;
+            color: #596273;
         }
 
         .status-nonaktif .status-dot {
-            background: #dc3545;
+            background: #8993a2;
         }
 
         .th-sort {
@@ -220,7 +187,7 @@
 
     <div class="container-xxl flex-grow-1 container-p-y">
         @if (isset($errors) && $errors->any())
-            <div class="alert alert-danger" role="alert">
+            <div class="alert employee-list-error" role="alert">
                 @foreach ($errors->all() as $error)
                     <div>{{ $error }}</div>
                 @endforeach
@@ -238,31 +205,49 @@
             </button>
         </div>
 
-        <div class="row g-3 mb-3">
-            <div class="col-sm-4">
-                <div class="stat-card stat-total">
-                    <div class="stat-icon"><span class="material-symbols-outlined">groups</span></div>
-                    <div>
-                        <div class="stat-value">{{ $totalKaryawan }}</div>
-                        <div class="stat-label">Total Karyawan</div>
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4">
+                <div class="card employee-summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <div class="avatar">
+                            <span class="avatar-initial rounded employee-summary-icon employee-summary-icon-total">
+                                <i class="bx bx-group" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="employee-summary-value">{{ $totalKaryawan }}</div>
+                            <div class="small text-muted">Total Karyawan</div>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="col-sm-4">
-                <div class="stat-card stat-aktif">
-                    <div class="stat-icon"><span class="material-symbols-outlined">check_circle</span></div>
-                    <div>
-                        <div class="stat-value">{{ $totalKaryawanAktif }}</div>
-                        <div class="stat-label">Karyawan Aktif</div>
+            <div class="col-6 col-md-4">
+                <div class="card employee-summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <div class="avatar">
+                            <span class="avatar-initial rounded employee-summary-icon employee-summary-icon-active">
+                                <i class="bx bx-check-circle" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="employee-summary-value">{{ $totalKaryawanAktif }}</div>
+                            <div class="small text-muted">Karyawan Aktif</div>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="col-sm-4">
-                <div class="stat-card stat-nonaktif">
-                    <div class="stat-icon"><span class="material-symbols-outlined">person_off</span></div>
-                    <div>
-                        <div class="stat-value">{{ $totalKaryawanNonaktif }}</div>
-                        <div class="stat-label">Non-Aktif</div>
+            <div class="col-6 col-md-4">
+                <div class="card employee-summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <div class="avatar">
+                            <span class="avatar-initial rounded employee-summary-icon employee-summary-icon-inactive">
+                                <i class="bx bx-user-x" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="employee-summary-value">{{ $totalKaryawanNonaktif }}</div>
+                            <div class="small text-muted">Non-Aktif</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -295,7 +280,7 @@
             </div>
         @endif
 
-        <div class="card">
+        <div class="card employee-list-card overflow-hidden">
             <div class="card-header py-3 border-bottom">
                 <form action="{{ route('karyawan.index') }}" method="GET">
                     <div class="row g-2 align-items-end">

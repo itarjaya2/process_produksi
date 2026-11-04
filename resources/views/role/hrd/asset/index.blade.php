@@ -5,9 +5,57 @@
 @section('main-content')
     <style>
         .asset-card {
-            border: 1px solid #eceef1;
+            border: 1px solid #e4e6e8;
             border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(50, 50, 93, .05);
+            box-shadow: 0 2px 10px rgba(50, 50, 93, .04);
+        }
+
+        .asset-page-heading {
+            color: #697a8d;
+            font-size: 12px;
+        }
+
+        .asset-toolbar {
+            padding: 18px 20px;
+            background: #fff;
+        }
+
+        .asset-toolbar-icon {
+            display: inline-flex;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #f1f1ff;
+            color: #696cff;
+            font-size: 21px;
+        }
+
+        .asset-toolbar-title {
+            color: #434455;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        .asset-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 8px;
+            border: 1px solid #e7e8ff;
+            border-radius: 5px;
+            background: #f1f1ff;
+            color: #696cff;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .asset-search {
+            max-width: 360px;
         }
 
         .asset-toolbar .form-control:focus,
@@ -17,16 +65,24 @@
         }
 
         .asset-table > thead > tr > th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
             padding: 12px 16px;
             border-bottom: 1px solid #e9eaee;
             background: #f8f8fb;
-            color: #687386;
+            color: #a1acb8;
             font-size: 11px;
             font-weight: 700;
             letter-spacing: .65px;
             text-transform: uppercase;
             white-space: nowrap;
             vertical-align: middle;
+        }
+
+        .asset-table-scroll {
+            max-height: min(60vh, 480px);
+            overflow-y: auto;
         }
 
         .asset-table > tbody > tr > td {
@@ -51,8 +107,8 @@
 
         .asset-action-btn {
             display: inline-flex;
-            width: 44px;
-            height: 44px;
+            width: 36px;
+            height: 36px;
             align-items: center;
             justify-content: center;
             padding: 0;
@@ -61,11 +117,53 @@
         .asset-code {
             display: inline-block;
             padding: 4px 9px;
+            border: 1px solid #e7e8ff;
             border-radius: 6px;
-            background: #f3f4f7;
+            background: #f8f8ff;
             color: #565b69;
             font-family: monospace;
             font-size: 12px;
+        }
+
+        .asset-empty-icon {
+            display: inline-flex;
+            width: 52px;
+            height: 52px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            border-radius: 14px;
+            background: #f1f1ff;
+            color: #696cff;
+            font-size: 25px;
+        }
+
+        .hrd-success-alert {
+            border: 1px solid #c3e6cb;
+            background: #f0faf4;
+            color: #218838;
+        }
+
+        .hrd-error-alert {
+            border: 1px solid #f1c1c5;
+            background: #fff5f5;
+            color: #a9323e;
+        }
+
+        @media (max-width: 575.98px) {
+            .asset-toolbar {
+                align-items: stretch !important;
+                padding: 16px;
+            }
+
+            .asset-search {
+                max-width: none;
+            }
+
+            .asset-action-btn {
+                width: 40px;
+                height: 40px;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -78,22 +176,24 @@
     <div class="container-xxl flex-grow-1 container-p-y">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
             <div>
+                <div class="asset-page-heading mb-1">HRD <span class="mx-1">/</span> Asset</div>
                 <h4 class="fw-bold mb-1">Manajemen Asset</h4>
-                <p class="text-muted mb-0">HRD / Asset · Kelola nama dan kode asset</p>
+                <p class="text-muted mb-0">Kelola nama dan kode asset.</p>
             </div>
             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#assetModal">
-                <i class="bx bx-plus me-1"></i> Tambah Asset
+                <i class="bx bx-plus me-1" aria-hidden="true"></i>Tambah Asset
             </button>
         </div>
 
         @if (session('success'))
-            <div class="alert alert-success alert-dismissible" role="status" aria-live="polite">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            <div class="alert hrd-success-alert alert-dismissible d-flex align-items-center gap-2" role="status" aria-live="polite">
+                <i class="bx bx-check-circle" aria-hidden="true"></i>
+                <span>{{ session('success') }}</span>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Tutup"></button>
             </div>
         @endif
         @if ($errors->any() && !old('_form'))
-            <div class="alert alert-danger" role="alert">
+            <div class="alert hrd-error-alert" role="alert">
                 <p class="fw-semibold mb-1">Data belum dapat diproses.</p>
                 <ul class="mb-0 ps-3">
                     @foreach ($errors->all() as $error)
@@ -105,9 +205,9 @@
 
         @if (request()->filled('search'))
             <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
-                <span class="small text-muted">Pencarian:</span>
-                <span class="badge rounded-pill bg-label-primary">{{ request('search') }}</span>
-                <a href="{{ route('asset.index') }}" class="btn btn-sm btn-outline-secondary">
+                <span class="small text-muted">Hasil pencarian:</span>
+                <span class="badge bg-label-primary">{{ request('search') }}</span>
+                <a href="{{ route('asset.index') }}" class="btn btn-sm btn-label-secondary">
                     <i class="bx bx-x me-1" aria-hidden="true"></i>Hapus pencarian
                 </a>
             </div>
@@ -115,13 +215,19 @@
 
         <div class="card asset-card overflow-hidden">
             <div class="card-header asset-toolbar d-flex align-items-center justify-content-between flex-wrap gap-3 border-bottom">
-                <div>
-                    <h5 class="mb-1">Daftar Asset</h5>
-                    <small class="text-muted">
-                        {{ $assets->total() }} data asset
-                    </small>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="asset-toolbar-icon" aria-hidden="true"><i class="bx bx-package"></i></span>
+                    <div>
+                        <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                            <h5 class="asset-toolbar-title mb-0">Daftar Asset</h5>
+                            <span class="asset-count">
+                                <i class="bx bx-layer" aria-hidden="true"></i>{{ $assets->total() }} total
+                            </span>
+                        </div>
+                        <small class="text-muted">Cari dan kelola data asset.</small>
+                    </div>
                 </div>
-                <form action="{{ route('asset.index') }}" method="GET" class="w-100" style="max-width: 360px">
+                <form action="{{ route('asset.index') }}" method="GET" class="asset-search w-100">
                     <label for="asset-search" class="visually-hidden">Cari asset</label>
                     <div class="input-group">
                         <input id="asset-search" type="search" name="search" value="{{ request('search') }}"
@@ -139,7 +245,7 @@
                 </form>
             </div>
 
-            <div class="table-responsive" role="region" aria-label="Daftar asset" tabindex="0">
+            <div class="table-responsive asset-table-scroll" role="region" aria-label="Daftar asset" tabindex="0">
                 <table class="table asset-table mb-0">
                     <caption class="visually-hidden">Daftar nama dan kode asset</caption>
                     <thead>
@@ -170,6 +276,7 @@
                         @empty
                             <tr>
                                 <td colspan="4" class="py-5 text-center">
+                                    <span class="asset-empty-icon" aria-hidden="true"><i class="bx bx-package"></i></span>
                                     <h6 class="fw-semibold mb-1">
                                         {{ request()->filled('search') ? 'Asset tidak ditemukan' : 'Belum ada data asset' }}
                                     </h6>
@@ -229,7 +336,7 @@
                         </div>
                         <div class="modal-body">
                             @if ($errors->any() && old('_form'))
-                                <div class="alert alert-danger" role="alert" aria-live="assertive">
+                                <div class="alert hrd-error-alert" role="alert" aria-live="assertive">
                                     <p class="fw-semibold mb-1">Periksa kembali data berikut:</p>
                                     <ul class="mb-0 ps-3">
                                         @foreach ($errors->all() as $error)

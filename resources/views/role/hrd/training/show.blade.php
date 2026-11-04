@@ -3,9 +3,6 @@
 @section('page-title', 'Detail Training')
 
 @section('main-content')
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" />
-
     @php
         $preAvg = is_numeric($preTestAverage ?? null) ? (float) $preTestAverage : null;
         $postAvg = is_numeric($postTestAverage ?? null) ? (float) $postTestAverage : null;
@@ -28,88 +25,131 @@
             --td-danger: #e5484d;
         }
 
-        .training-detail .material-symbols-outlined {
+        .training-detail .bx {
             display: inline-block;
             flex: 0 0 auto;
-            font-family: 'Material Symbols Outlined';
-            font-size: 20px;
-            font-style: normal;
-            font-weight: 400;
             line-height: 1;
-            letter-spacing: normal;
-            text-transform: none;
-            white-space: nowrap;
-            word-wrap: normal;
-            direction: ltr;
-            -webkit-font-feature-settings: 'liga';
-            -webkit-font-smoothing: antialiased;
-            font-feature-settings: 'liga';
         }
 
         /* ---------- Hero ---------- */
         .td-hero {
             position: relative;
-            padding: 24px 28px;
-            border: 1px solid #e7e8fb;
-            border-radius: 16px;
-            background: linear-gradient(120deg, #f4f5ff 0%, #ffffff 70%);
             overflow: hidden;
+            padding: 20px 24px;
+            border: 1px solid #dfe3e8;
+            border-radius: 8px;
+            background: #fff;
         }
 
         .td-hero::after {
-            content: "";
             position: absolute;
-            right: -60px;
-            top: -60px;
-            width: 200px;
-            height: 200px;
+            top: -90px;
+            right: -35px;
+            width: 240px;
+            height: 240px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(105, 108, 255, .14), transparent 70%);
+            background: rgba(105, 108, 255, .04);
+            content: "";
             pointer-events: none;
         }
 
         .td-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 2px;
             font-size: 12px;
             color: var(--td-muted);
-            margin-bottom: 8px;
+        }
+
+        .td-breadcrumb a {
+            color: #7c8190;
+            text-decoration: none;
+        }
+
+        .td-breadcrumb a:hover {
+            color: var(--td-accent);
+        }
+
+        .td-page-header {
+            margin-bottom: 16px;
+        }
+
+        .td-page-title {
+            color: #414352;
+            font-size: 22px;
         }
 
         .td-hero h4 {
             color: var(--td-text);
-            letter-spacing: -.2px;
+            font-size: clamp(24px, 3.5vw, 32px);
+            line-height: 1.15;
+            overflow-wrap: anywhere;
+        }
+
+        .td-hero-content {
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+        }
+
+        .td-hero-icon {
+            display: inline-flex;
+            width: 54px;
+            height: 54px;
+            flex: 0 0 54px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: var(--td-accent);
+            color: #fff;
+            font-size: 25px;
+        }
+
+        .td-section-icon {
+            display: inline-flex;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #f1f1ff;
+            color: var(--td-accent);
+            font-size: 21px;
         }
 
         .td-chips {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 12px;
+            gap: 6px;
+            margin-top: 8px;
         }
 
         .td-chip {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 5px 12px;
-            border: 1px solid var(--td-border);
-            border-radius: 999px;
-            background: #fff;
+            padding: 6px 9px;
+            border: 1px solid #e7e8ff;
+            border-radius: 6px;
+            background: #f8f8ff;
             color: #565b69;
-            font-size: 12.5px;
+            font-size: 12px;
             line-height: 1;
         }
 
-        .td-chip .material-symbols-outlined {
-            font-size: 16px;
+        .td-chip .bx {
+            font-size: 15px;
             color: var(--td-accent);
         }
 
         /* ---------- Cards ---------- */
         .td-card {
             overflow: hidden;
-            border: 1px solid var(--td-border);
-            border-radius: 16px;
-            box-shadow: 0 2px 12px rgba(50, 50, 93, .05);
+            border: 1px solid #e4e6e8;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(50, 50, 93, .04);
             transition: box-shadow .2s ease, transform .2s ease;
         }
 
@@ -130,8 +170,8 @@
             color: var(--td-accent);
         }
 
-        .td-stat-icon .material-symbols-outlined {
-            font-size: 24px;
+        .td-stat-icon .bx {
+            font-size: 23px;
         }
 
         .td-stat-icon.is-success {
@@ -158,17 +198,17 @@
 
         /* ---------- Toolbar ---------- */
         .td-card .card-header {
-            padding: 20px 24px;
+            padding: 18px 20px;
             border-bottom: 1px solid var(--td-border);
             background: #fff;
         }
 
         .td-search {
             position: relative;
-            min-width: 260px;
+            width: min(100%, 340px);
         }
 
-        .td-search .material-symbols-outlined {
+        .td-search .bx {
             position: absolute;
             left: 12px;
             top: 50%;
@@ -180,7 +220,7 @@
 
         .td-search input {
             padding-left: 38px;
-            border-radius: 10px;
+            border-radius: 6px;
             border-color: var(--td-border);
         }
 
@@ -314,7 +354,7 @@
             color: var(--td-muted);
         }
 
-        .td-empty .material-symbols-outlined {
+        .td-empty .bx {
             display: block;
             margin-bottom: 8px;
             font-size: 40px;
@@ -323,60 +363,119 @@
 
         .td-no-result {
             display: none;
-            padding: 36px 16px;
+            padding: 24px 16px;
+            border-top: 1px solid #f0f1f4;
             text-align: center;
             color: var(--td-muted);
             font-size: 13px;
         }
 
+        .hrd-success-alert {
+            border: 1px solid #c3e6cb;
+            background: #f0faf4;
+            color: #218838;
+        }
+
         @media (max-width: 767.98px) {
-            .td-hero { padding: 20px; }
-            .td-search { min-width: 100%; }
+            .td-hero { padding: 18px; }
+            .td-card .card-header { padding: 16px; }
+            .td-page-title { font-size: 20px; }
+            .td-search { width: 100%; }
+            .td-search input { min-height: 40px; }
+            .td-table tbody td,
+            .td-table tfoot td { padding: 12px; }
+        }
+
+        @media (max-width: 575.98px) {
+            .td-hero {
+                padding: 16px;
+            }
+
+            .td-hero-icon {
+                width: 46px;
+                height: 46px;
+                flex-basis: 46px;
+                font-size: 22px;
+            }
+
+            .td-hero h4 { font-size: 23px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .td-card,
+            .td-table tbody tr {
+                transition: none;
+            }
+
+            .td-stat:hover {
+                transform: none;
+            }
         }
     </style>
 
     <div class="container-xxl flex-grow-1 container-p-y training-detail">
         @if (session('success'))
-            <div class="alert alert-success d-flex align-items-center gap-2" role="status">
-                <span class="material-symbols-outlined" style="font-size:20px">check_circle</span>
-                {{ session('success') }}
+            <div class="alert hrd-success-alert d-flex align-items-center gap-2" role="status" aria-live="polite">
+                <i class="bx bx-check-circle" aria-hidden="true"></i>
+                <span>{{ session('success') }}</span>
             </div>
         @endif
 
-        {{-- Hero --}}
-        <div class="td-hero d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
-            <div style="position:relative; z-index:1">
-                <div class="td-breadcrumb">HRD <span class="mx-1">/</span> Training <span class="mx-1">/</span> Detail</div>
-                <h4 class="fw-bold mb-0">{{ $training->nama_pelatihan }}</h4>
+        <div class="td-page-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div>
+                <nav class="td-breadcrumb" aria-label="Breadcrumb">
+                    <span>HRD</span>
+                    <i class="bx bx-chevron-right" aria-hidden="true"></i>
+                    <a href="{{ route('training.index') }}">Training</a>
+                </nav>
+                <h4 class="td-page-title fw-bold mb-0">Detail Training</h4>
+            </div>
+            <a href="{{ route('training.index') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bx bx-arrow-back me-1" aria-hidden="true"></i>
+                Kembali
+            </a>
+        </div>
+
+        {{-- Ringkasan training --}}
+        <section class="td-hero d-flex align-items-center gap-3 mb-4" aria-label="Ringkasan training">
+            <span class="td-hero-icon" aria-hidden="true"><i class="bx bx-book-open"></i></span>
+            <div class="td-hero-content">
+                <h4 class="fw-bold mb-2">{{ $training->nama_pelatihan }}</h4>
                 <div class="td-chips">
                     <span class="td-chip">
-                        <span class="material-symbols-outlined">topic</span>
+                        <i class="bx bx-purchase-tag-alt" aria-hidden="true"></i>
                         {{ $training->tema ?: 'Tanpa tema' }}
                     </span>
                     <span class="td-chip">
-                        <span class="material-symbols-outlined">calendar_month</span>
+                        <i class="bx bx-calendar" aria-hidden="true"></i>
                         {{ $training->tanggal_aktual->format('d M Y') }}
                     </span>
                     @if ($training->lokasi)
                         <span class="td-chip">
-                            <span class="material-symbols-outlined">location_on</span>
+                            <i class="bx bx-map" aria-hidden="true"></i>
                             {{ $training->lokasi }}
                         </span>
                     @endif
                 </div>
             </div>
-            <a href="{{ route('training.index') }}" class="btn btn-outline-secondary" style="position:relative; z-index:1">
-                <span class="material-symbols-outlined align-middle me-1" style="font-size:18px">arrow_back</span>
-                Kembali
-            </a>
-        </div>
+        </section>
+
+        @if ($training->silabus)
+            <div class="mb-4">
+                <a class="btn btn-outline-primary" href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($training->silabus) }}"
+                    target="_blank" rel="noopener">
+                    <i class="bx bx-file me-1" aria-hidden="true"></i>
+                    Lihat Silabus
+                </a>
+            </div>
+        @endif
 
         {{-- Statistik --}}
         <div class="row g-3 mb-4">
             <div class="col-sm-6 col-xl-3">
                 <div class="card td-card td-stat h-100">
                     <div class="card-body d-flex align-items-center gap-3 p-4">
-                        <div class="td-stat-icon"><span class="material-symbols-outlined">groups</span></div>
+                        <div class="td-stat-icon"><i class="bx bx-group" aria-hidden="true"></i></div>
                         <div>
                             <div class="td-stat-label">Jumlah Peserta</div>
                             <div class="td-stat-value">{{ $training->participants->count() }}</div>
@@ -387,7 +486,7 @@
             <div class="col-sm-6 col-xl-3">
                 <div class="card td-card td-stat h-100">
                     <div class="card-body d-flex align-items-center gap-3 p-4">
-                        <div class="td-stat-icon is-warn"><span class="material-symbols-outlined">edit_note</span></div>
+                        <div class="td-stat-icon is-warn"><i class="bx bx-edit-alt" aria-hidden="true"></i></div>
                         <div>
                             <div class="td-stat-label">Rata-rata Pre-test</div>
                             <div class="td-stat-value">
@@ -400,7 +499,7 @@
             <div class="col-sm-6 col-xl-3">
                 <div class="card td-card td-stat h-100">
                     <div class="card-body d-flex align-items-center gap-3 p-4">
-                        <div class="td-stat-icon is-success"><span class="material-symbols-outlined">task_alt</span></div>
+                        <div class="td-stat-icon is-success"><i class="bx bx-check-circle" aria-hidden="true"></i></div>
                         <div>
                             <div class="td-stat-label">Rata-rata Post-test</div>
                             <div class="td-stat-value">
@@ -413,7 +512,7 @@
             <div class="col-sm-6 col-xl-3">
                 <div class="card td-card td-stat h-100">
                     <div class="card-body d-flex align-items-center gap-3 p-4">
-                        <div class="td-stat-icon"><span class="material-symbols-outlined">trending_up</span></div>
+                        <div class="td-stat-icon"><i class="bx bx-trending-up" aria-hidden="true"></i></div>
                         <div>
                             <div class="td-stat-label">Peningkatan Rata-rata</div>
                             <div class="td-stat-value">
@@ -434,21 +533,32 @@
         {{-- Tabel peserta --}}
         <div class="card td-card">
             <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-3">
-                <div>
-                    <h5 class="fw-semibold mb-1">Peserta Training</h5>
-                    <p class="text-muted small mb-0">Detail nilai dan hasil lengkap dapat dilihat di profil masing-masing staff.</p>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="td-section-icon" aria-hidden="true"><i class="bx bx-group"></i></span>
+                    <div>
+                        <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                            <h5 class="fw-semibold mb-0">Peserta Training</h5>
+                            <span class="td-chip">
+                                <i class="bx bx-user" aria-hidden="true"></i>
+                                {{ $training->participants->count() }} peserta
+                            </span>
+                        </div>
+                        <p class="text-muted small mb-0">Lihat nilai dan hasil training setiap karyawan.</p>
+                    </div>
                 </div>
                 @if ($training->participants->isNotEmpty())
                     <div class="td-search">
-                        <span class="material-symbols-outlined">search</span>
+                        <i class="bx bx-search" aria-hidden="true"></i>
                         <input type="search" id="participantSearch" class="form-control"
-                            placeholder="Cari nama, NPK, atau departemen…" aria-label="Cari peserta">
+                            placeholder="Cari nama, NPK, atau departemen…" aria-label="Cari peserta"
+                            aria-controls="participantTable">
                     </div>
                 @endif
             </div>
 
             <div class="table-responsive">
                 <table class="table table-hover align-middle td-table" id="participantTable">
+                    <caption class="visually-hidden">Daftar peserta dan hasil training</caption>
                     <thead>
                         <tr>
                             <th scope="col">Karyawan</th>
@@ -456,7 +566,6 @@
                             <th scope="col">Pre-test</th>
                             <th scope="col">Post-test</th>
                             <th scope="col">Hasil Training</th>
-                            <th scope="col" class="text-end">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -517,15 +626,11 @@
                                         <span class="text-muted">—</span>
                                     @endif
                                 </td>
-                                <td class="text-end">
-                                    <a href="{{ route('staff.show', $participant->karyawanstaff_id) }}"
-                                        class="btn btn-sm btn-outline-primary">Lihat Profil</a>
-                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="td-empty">
-                                    <span class="material-symbols-outlined">person_off</span>
+                                <td colspan="5" class="td-empty">
+                                    <i class="bx bx-user-x" aria-hidden="true"></i>
                                     Belum ada peserta untuk training ini.
                                 </td>
                             </tr>
@@ -541,14 +646,14 @@
                                 <td class="td-average">
                                     {{ $postTestAverage === null ? '—' : \App\Models\TrainingParticipant::formatScore((string) $postTestAverage) }}
                                 </td>
-                                <td colspan="2" class="text-muted small fw-normal">Nilai kosong tidak dihitung.</td>
+                                <td class="text-muted small fw-normal">Nilai kosong tidak dihitung.</td>
                             </tr>
                         </tfoot>
                     @endif
                 </table>
             </div>
 
-            <div class="td-no-result" id="participantNoResult">
+            <div class="td-no-result" id="participantNoResult" role="status" aria-live="polite">
                 Tidak ada peserta yang cocok dengan pencarian.
             </div>
         </div>

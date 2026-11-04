@@ -24,12 +24,17 @@ class DatabaseSeeder extends Seeder
                 HrisTrainingSeeder::class,
                 AssetSeeder::class,
                 OnboardingTaskSeeder::class,
+                OffboardingTaskSeeder::class,
+                NewLemburSeeder::class,
+                LemburApprovalUserSeeder::class,
             ]);
         }
 
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'roles' => 'user',
+            'departement' => 'IT',
         ]);
     }
 }

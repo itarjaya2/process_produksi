@@ -19,98 +19,47 @@
             display: block;
         }
 
-        /* ── Stat cards ── */
-        .stat-card {
-            border-radius: 10px;
-            padding: 18px 20px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            border: 1px solid transparent;
-            height: 100%;
+        .staff-summary-card {
+            border: 1px solid #e8e9ed;
+            box-shadow: 0 2px 8px rgba(50, 50, 93, .04);
         }
 
-        .stat-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
+        .staff-summary-icon {
+            width: 42px;
+            height: 42px;
+            font-size: 21px;
         }
 
-        .stat-icon span {
-            font-size: 24px;
-        }
-
-        .stat-value {
-            font-size: 24px;
-            font-weight: 700;
-            line-height: 1.1;
-            margin-bottom: 2px;
-        }
-
-        .stat-label {
-            font-size: 12px;
-            color: #a1acb8;
-            font-weight: 500;
-        }
-
-        .stat-total {
-            background: #f0f1ff;
-            border-color: #e2e3fd;
-        }
-
-        .stat-total .stat-icon {
-            background: #e2e3fd;
-        }
-
-        .stat-total .stat-icon span,
-        .stat-total .stat-value {
+        .staff-summary-icon.staff-summary-total {
+            background: #f1f1ff;
             color: #696cff;
         }
 
-        .stat-aktif {
-            background: #f0faf4;
-            border-color: #c3e6cb;
+        .staff-summary-active .staff-summary-icon {
+            background: #edf7ef;
+            color: #347a45;
         }
 
-        .stat-aktif .stat-icon {
-            background: #c3e6cb;
+        .staff-summary-icon.staff-summary-onboarding {
+            background: #f1f1ff;
+            color: #595bd4;
         }
 
-        .stat-aktif .stat-icon span,
-        .stat-aktif .stat-value {
-            color: #28a745;
+        .staff-summary-icon.staff-summary-offboarding {
+            background: #fff5eb;
+            color: #a85d16;
         }
 
-        .stat-onboarding {
-            background: #fff9e8;
-            border-color: #ffecb5;
+        .staff-summary-icon.staff-summary-inactive {
+            background: #f1f2f4;
+            color: #596273;
         }
 
-        .stat-onboarding .stat-icon {
-            background: #ffecb5;
-        }
-
-        .stat-onboarding .stat-icon span,
-        .stat-onboarding .stat-value {
-            color: #b58105;
-        }
-
-        .stat-nonaktif {
-            background: #fff5f5;
-            border-color: #f5c6cb;
-        }
-
-        .stat-nonaktif .stat-icon {
-            background: #f5c6cb;
-        }
-
-        .stat-nonaktif .stat-icon span,
-        .stat-nonaktif .stat-value {
-            color: #dc3545;
+        .staff-summary-value {
+            color: #434455;
+            font-size: 22px;
+            font-weight: 600;
+            line-height: 1.2;
         }
 
         /* ── Active filter chips ── */
@@ -118,9 +67,9 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            background: #f0f1ff;
-            color: #696cff;
-            border: 1px solid #e2e3fd;
+            background: #f1f1ff;
+            color: #595bd4;
+            border: 1px solid #e7e8ff;
             border-radius: 20px;
             padding: 3px 12px;
             font-size: 12px;
@@ -173,74 +122,71 @@
             z-index: 1;
         }
 
-        /* ── Inline badges ── */
-        .badge-dept {
-            background: #eef0ff;
-            color: #696cff;
+        .badge-npk {
+            background: #f5f2ff;
+            color: #6555a5;
             font-size: 11px;
             font-weight: 600;
             padding: 3px 9px;
-            border-radius: 6px;
+            border-radius: 5px;
             display: inline-block;
-        }
-
-        .badge-npk {
-            background: #f0faf4;
-            color: #28a745;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 3px 9px;
-            border-radius: 6px;
-            display: inline-block;
-            letter-spacing: .3px;
+            letter-spacing: .2px;
         }
 
         .status-pill {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            border-radius: 20px;
-            padding: 3px 11px;
-            font-size: 11px;
+            border-radius: 5px;
+            padding: 4px 9px;
+            font-size: 12px;
             font-weight: 600;
-            border: 1px solid transparent;
+            line-height: 1.2;
+            white-space: nowrap;
         }
 
         .status-dot {
-            width: 6px;
-            height: 6px;
+            width: 7px;
+            height: 7px;
+            flex: 0 0 7px;
             border-radius: 50%;
             display: inline-block;
         }
 
         .status-aktif {
-            background: #f0faf4;
-            color: #28a745;
-            border-color: #c3e6cb;
+            background: #edf7ef;
+            color: #347a45;
         }
 
         .status-aktif .status-dot {
-            background: #28a745;
+            background: #4f8a5b;
         }
 
         .status-onboarding {
-            background: #fff9e8;
-            color: #9a6b00;
-            border-color: #ffecb5;
+            background: #f1f1ff;
+            color: #595bd4;
         }
 
         .status-onboarding .status-dot {
-            background: #d99a00;
+            background: #696cff;
+        }
+
+        .status-offboarding {
+            background: #fff5eb;
+            color: #a85d16;
+        }
+
+        .status-offboarding .status-dot {
+            background: #c47a32;
         }
 
         .status-nonaktif {
-            background: #fff5f5;
-            color: #dc3545;
-            border-color: #f5c6cb;
+            background: #f1f2f4;
+            color: #596273;
         }
 
         .status-nonaktif .status-dot {
-            background: #dc3545;
+            background: #8993a2;
         }
 
         .table-action {
@@ -264,11 +210,30 @@
         .th-sort:hover {
             color: #696cff;
         }
+
+        .staff-flash-success {
+            border: 1px solid #d8eadb;
+            background: #f3f9f4;
+            color: #347a45;
+        }
+
+        .staff-flash-error {
+            border: 1px solid #f1d5d7;
+            background: #fff7f7;
+            color: #a9444d;
+        }
     </style>
 
     <div class="container-xxl flex-grow-1 container-p-y">
+        @if (session('success'))
+            <div class="alert staff-flash-success d-flex align-items-center gap-2" role="status" aria-live="polite">
+                <i class="bx bx-check-circle" aria-hidden="true"></i>
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
+
         @if (isset($errors) && $errors->any())
-            <div class="alert alert-danger" role="alert">
+            <div class="alert staff-flash-error" role="alert">
                 @foreach ($errors->all() as $error)
                     <div>{{ $error }}</div>
                 @endforeach
@@ -287,41 +252,80 @@
             </button>
         </div>
 
-        {{-- ── Summary Stat Cards ── --}}
+        {{-- ── Ringkasan karyawan ── --}}
         <div class="row g-3 mb-4">
-            <div class="col-sm-6 col-md-3">
-                <div class="stat-card stat-total">
-                    <div class="stat-icon"><span class="material-symbols-outlined">groups</span></div>
-                    <div>
-                        <div class="stat-value" id="staffTotalCount">{{ $karyawanstaffs->total() }}</div>
-                        <div class="stat-label">Total Karyawan</div>
+            <div class="col-6 col-md-4 col-xl">
+                <div class="card staff-summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <div class="avatar">
+                            <span class="avatar-initial rounded staff-summary-icon staff-summary-total">
+                                <i class="bx bx-group" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="staff-summary-value" id="staffTotalCount">{{ $karyawanstaffs->total() }}</div>
+                            <div class="small text-muted">Total Karyawan</div>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 col-md-3">
-                <div class="stat-card stat-aktif">
-                    <div class="stat-icon"><span class="material-symbols-outlined">check_circle</span></div>
-                    <div>
-                        <div class="stat-value">{{ $totalKaryawanAktif }}</div>
-                        <div class="stat-label">Karyawan Aktif</div>
+            <div class="col-6 col-md-4 col-xl">
+                <div class="card staff-summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3 p-3 staff-summary-active">
+                        <div class="avatar">
+                            <span class="avatar-initial rounded staff-summary-icon">
+                                <i class="bx bx-check-circle" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="staff-summary-value">{{ $totalKaryawanAktif }}</div>
+                            <div class="small text-muted">Karyawan Aktif</div>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 col-md-3">
-                <div class="stat-card stat-onboarding">
-                    <div class="stat-icon"><span class="material-symbols-outlined">pending_actions</span></div>
-                    <div>
-                        <div class="stat-value">{{ $totalKaryawanOnboarding }}</div>
-                        <div class="stat-label">Onboarding</div>
+            <div class="col-6 col-md-4 col-xl">
+                <div class="card staff-summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <div class="avatar">
+                            <span class="avatar-initial rounded staff-summary-icon staff-summary-onboarding">
+                                <i class="bx bx-user-plus" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="staff-summary-value">{{ $totalKaryawanOnboarding }}</div>
+                            <div class="small text-muted">Onboarding</div>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 col-md-3">
-                <div class="stat-card stat-nonaktif">
-                    <div class="stat-icon"><span class="material-symbols-outlined">person_off</span></div>
-                    <div>
-                        <div class="stat-value">{{ $totalKaryawanNonaktif }}</div>
-                        <div class="stat-label">Non-Aktif</div>
+            <div class="col-6 col-md-4 col-xl">
+                <div class="card staff-summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <div class="avatar">
+                            <span class="avatar-initial rounded staff-summary-icon staff-summary-offboarding">
+                                <i class="bx bx-user-minus" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="staff-summary-value">{{ $totalKaryawanOffboarding }}</div>
+                            <div class="small text-muted">Offboarding</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl">
+                <div class="card staff-summary-card h-100">
+                    <div class="card-body d-flex align-items-center gap-3 p-3">
+                        <div class="avatar">
+                            <span class="avatar-initial rounded staff-summary-icon staff-summary-inactive">
+                                <i class="bx bx-user-x" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="staff-summary-value">{{ $totalKaryawanNonaktif }}</div>
+                            <div class="small text-muted">Non-Aktif</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -348,6 +352,7 @@
                         {{ match (request('status')) {
                             'AKTIF' => 'Aktif',
                             'ONBOARDING' => 'Onboarding',
+                            'OFFBOARDING' => 'Offboarding',
                             default => 'Tidak Aktif',
                         } }}
                     </span>
@@ -384,6 +389,7 @@
                             <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
                                 <option value="">Semua Status</option>
                                 <option value="ONBOARDING" {{ request('status') == 'ONBOARDING' ? 'selected' : '' }}>Onboarding</option>
+                                <option value="OFFBOARDING" {{ request('status') == 'OFFBOARDING' ? 'selected' : '' }}>Offboarding</option>
                                 <option value="AKTIF" {{ request('status') == 'AKTIF' ? 'selected' : '' }}>Aktif
                                 </option>
                                 <option value="TIDAK AKTIF" {{ in_array(request('status'), ['TIDAK AKTIF', 'TIDAKAKTIF'], true) ? 'selected' : '' }}>Tidak
@@ -519,7 +525,7 @@
                                     </div>
                                 </th>
                                 <th>STATUS</th>
-                                <th>PROGRESS ONBOARDING</th>
+                                <th>PROGRESS TASK</th>
                                 <th>AKSI</th>
                             </tr>
                         </thead>
@@ -528,8 +534,12 @@
                                 <tr>
                                     <td class="text-muted" style="font-size:12px">{{ $karyawanstaffs->firstItem() + $i }}
                                     </td>
-                                    <td style="font-weight:600;color:#333;min-width:160px">{{ $karyawan->nama }}</td>
-                                    <td><span class="badge-dept">{{ $karyawan->departement }}</span></td>
+                                <td style="font-weight: 600; color: #333; min-width: 160px">
+                                    <a href="{{ route('staff.show', $karyawan->id) }}">
+                                        {{ $karyawan->nama }}
+                                    </a>
+                                </td>
+                                <td><span>{{ $karyawan->departement }}</span></td>
                                     <td style="min-width:130px">{{ $karyawan->jabatan }}</td>
                                     <td><span class="badge-npk">{{ $karyawan->npk }}</span></td>
                                     <td style="white-space:nowrap">
@@ -543,6 +553,10 @@
                                             <span class="status-pill status-onboarding">
                                                 <span class="status-dot"></span> Onboarding
                                             </span>
+                                        @elseif ($karyawan->status === 'OFFBOARDING')
+                                            <span class="status-pill status-offboarding">
+                                                <span class="status-dot"></span> Offboarding
+                                            </span>
                                         @else
                                             <span class="status-pill status-nonaktif">
                                                 <span class="status-dot"></span> Non-Aktif
@@ -550,23 +564,31 @@
                                         @endif
                                     </td>
                                     <td>
-                                        @if ($karyawan->status === 'ONBOARDING')
-                                            @if ($karyawan->onboarding_tasks_count > 0)
+                                        @if (in_array($karyawan->status, ['ONBOARDING', 'OFFBOARDING'], true))
+                                            @php
+                                                $taskCount = $karyawan->status === 'ONBOARDING'
+                                                    ? $karyawan->onboarding_tasks_count
+                                                    : $karyawan->offboarding_tasks_count;
+                                                $completedTaskCount = $karyawan->status === 'ONBOARDING'
+                                                    ? $karyawan->onboarding_tasks_completed_count
+                                                    : $karyawan->offboarding_tasks_completed_count;
+                                            @endphp
+                                            @if ($taskCount > 0)
                                                 @php
-                                                    $onboardingProgress = (int) round(
-                                                        ($karyawan->onboarding_tasks_completed_count / $karyawan->onboarding_tasks_count) * 100
+                                                    $taskProgress = (int) round(
+                                                        ($completedTaskCount / $taskCount) * 100
                                                     );
                                                 @endphp
                                                 <div class="small mb-1">
-                                                    {{ $karyawan->onboarding_tasks_completed_count }}/{{ $karyawan->onboarding_tasks_count }}
-                                                    task ({{ $onboardingProgress }}%)
+                                                    {{ $completedTaskCount }}/{{ $taskCount }}
+                                                    task ({{ $taskProgress }}%)
                                                 </div>
                                                 <div class="progress" style="height:6px;min-width:100px"
                                                     role="progressbar"
-                                                    aria-label="Progress onboarding {{ $karyawan->nama }}"
-                                                    aria-valuenow="{{ $onboardingProgress }}" aria-valuemin="0"
+                                                    aria-label="Progress {{ strtolower($karyawan->status) }} {{ $karyawan->nama }}"
+                                                    aria-valuenow="{{ $taskProgress }}" aria-valuemin="0"
                                                     aria-valuemax="100">
-                                                    <div class="progress-bar" style="width:{{ $onboardingProgress }}%"></div>
+                                                    <div class="progress-bar" style="width:{{ $taskProgress }}%"></div>
                                                 </div>
                                             @else
                                                 <span class="text-muted small">Belum ada task</span>

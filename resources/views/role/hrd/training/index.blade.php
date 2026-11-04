@@ -12,34 +12,45 @@
             user-select: none;
         }
 
-        .training-filter-label {
-            display: block;
-            margin-bottom: 5px;
-            color: #a1acb8;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: .7px;
-            text-transform: uppercase;
-        }
-
-        .training-summary-value {
+        .training-toolbar-icon {
+            display: inline-flex;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #f1f1ff;
             color: #696cff;
-            font-size: 26px;
-            font-weight: 700;
-            line-height: 1;
+            font-size: 21px;
         }
 
-        .training-summary-label {
-            color: #a1acb8;
-            font-size: 12px;
-            font-weight: 500;
+        .training-toolbar-title {
+            color: #434455;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        .training-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 8px;
+            border: 1px solid #e7e8ff;
+            border-radius: 5px;
+            background: #f1f1ff;
+            color: #696cff;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
         }
 
         /* ---------- Card ---------- */
         .training-card {
-            border: 1px solid #eceef1;
+            border: 1px solid #e4e6e8;
             border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(50, 50, 93, .05);
+            box-shadow: 0 2px 10px rgba(50, 50, 93, .04);
         }
 
         /* ---------- Filter ---------- */
@@ -67,7 +78,7 @@
         }
 
         .training-table > tbody > tr > td {
-            padding: 14px 16px;
+            padding: 13px 16px;
             border-bottom: 1px solid #f2f3f5;
             color: #5d5f6e;
             font-size: 13px;
@@ -104,9 +115,10 @@
 
         .training-theme-badge {
             display: inline-block;
-            padding: 3px 10px;
-            border-radius: 20px;
-            background: #eef0ff;
+            padding: 4px 8px;
+            border: 1px solid #e7e8ff;
+            border-radius: 5px;
+            background: #f1f1ff;
             color: #696cff;
             font-size: 11px;
             font-weight: 600;
@@ -116,37 +128,124 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 32px;
-            height: 32px;
+            width: 36px;
+            height: 36px;
             padding: 0;
         }
 
+        .training-toolbar {
+            padding: 18px 20px;
+            background: #fff;
+        }
+
+        .training-search {
+            max-width: 360px;
+        }
+
+        .training-participant-count {
+            display: inline-flex;
+            min-width: 32px;
+            min-height: 28px;
+            align-items: center;
+            justify-content: center;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #f1f1ff;
+            color: #696cff;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .training-empty-icon {
+            display: inline-flex;
+            width: 52px;
+            height: 52px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            border-radius: 14px;
+            background: #f1f1ff;
+            color: #696cff;
+            font-size: 25px;
+        }
+
+        .hrd-success-alert {
+            border: 1px solid #c3e6cb;
+            background: #f0faf4;
+            color: #218838;
+        }
+
+        .hrd-error-alert {
+            border: 1px solid #f1c1c5;
+            background: #fff5f5;
+            color: #a9323e;
+        }
+
         .training-participant-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
             max-height: 300px;
             overflow-y: auto;
+            padding: 8px;
             border: 1px solid #d9dee5;
-            border-radius: 6px;
+            border-radius: 8px;
+            background: #f8f9fb;
         }
 
         .training-participant-option {
             display: flex;
-            align-items: flex-start;
+            min-width: 0;
+            min-height: 58px;
+            align-items: center;
             gap: 10px;
+            margin: 0;
             padding: 9px 12px;
-            border-bottom: 1px solid #f0f1f4;
+            border: 1px solid #e9ebf0;
+            border-radius: 6px;
+            background: #fff;
             cursor: pointer;
+            transition: border-color .12s ease, background .12s ease;
         }
 
-        .training-participant-option:last-child {
-            border-bottom: 0;
+        .training-participant-option.is-selected {
+            border-color: #aaaaff;
+            background: #f6f6ff;
         }
 
         .training-participant-option:hover {
-            background: #f8f8fc;
+            border-color: #c8c9ff;
+        }
+
+        .training-participant-option .form-check-input {
+            flex: 0 0 auto;
+            margin: 0;
+        }
+
+        .training-participant-details {
+            min-width: 0;
+        }
+
+        .training-participant-name,
+        .training-participant-meta {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .training-participant-meta {
+            margin-top: 2px;
         }
 
         .training-participant-option[hidden] {
             display: none;
+        }
+
+        @media (max-width: 575.98px) {
+            .training-participant-list {
+                grid-template-columns: minmax(0, 1fr);
+            }
         }
 
         /* ---------- Modal ---------- */
@@ -173,6 +272,25 @@
             .training-note {
                 max-width: 180px;
             }
+
+            .training-toolbar {
+                padding: 16px;
+            }
+
+            .training-search {
+                max-width: none;
+            }
+
+            .training-action-btn {
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .training-table > tbody > tr {
+                transition: none;
+            }
         }
     </style>
 
@@ -180,23 +298,25 @@
         {{-- ===== Header ===== --}}
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
             <div>
+                <div class="small text-muted mb-1">HRD <span class="mx-1">/</span> Training</div>
                 <h4 class="fw-bold mb-1">Manajemen Training</h4>
-                <small class="text-muted">HRD &nbsp;/&nbsp; Training &nbsp;·&nbsp; Kelola dan pantau data pelatihan</small>
+                <p class="text-muted mb-0">Kelola dan pantau program pelatihan karyawan.</p>
             </div>
             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#trainingModal">
-                + Tambah Training
+                <i class="bx bx-plus me-1" aria-hidden="true"></i>Tambah Training
             </button>
         </div>
 
         {{-- ===== Alerts ===== --}}
         @if (session('success'))
-            <div class="alert alert-success alert-dismissible js-auto-dismiss" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            <div class="alert hrd-success-alert alert-dismissible js-auto-dismiss d-flex align-items-center gap-2" role="status" aria-live="polite">
+                <i class="bx bx-check-circle" aria-hidden="true"></i>
+                <span>{{ session('success') }}</span>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Tutup"></button>
             </div>
         @endif
         @if ($errors->any() && !old('_form'))
-            <div class="alert alert-danger" role="alert">
+            <div class="alert hrd-error-alert" role="alert">
                 @foreach ($errors->all() as $error)
                     <div>{{ $error }}</div>
                 @endforeach
@@ -206,27 +326,45 @@
         {{-- ===== Active filter ===== --}}
         @if (request('search'))
             <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
-                <small class="text-muted">Hasil pencarian untuk:</small>
-                <span class="badge rounded-pill bg-primary">{{ request('search') }}</span>
-                <a href="{{ route('training.index') }}" class="btn btn-sm btn-outline-danger">Hapus filter</a>
+                <small class="text-muted">Hasil pencarian:</small>
+                <span class="badge bg-label-primary">{{ request('search') }}</span>
+                <a href="{{ route('training.index') }}" class="btn btn-sm btn-label-secondary">
+                    <i class="bx bx-x me-1" aria-hidden="true"></i>Hapus pencarian
+                </a>
             </div>
         @endif
 
         {{-- ===== Table card ===== --}}
         <div class="card training-card overflow-hidden">
-            <div class="card-header training-toolbar py-3 border-bottom">
-                <form action="{{ route('training.index') }}" method="GET">
-                    <div class="row g-2 align-items-end">
-                        <div class="col-md-5 col-lg-4">
-                            <label class="training-filter-label" for="training-search">Cari Training</label>
-                            <input id="training-search" type="text" name="search" value="{{ request('search') }}"
-                                class="form-control form-control-sm" placeholder="Cari nama atau tema training..."
-                                autocomplete="off">
+            <div class="card-header training-toolbar d-flex align-items-center justify-content-between flex-wrap gap-3 border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="training-toolbar-icon" aria-hidden="true">
+                        <i class="bx bx-book-open"></i>
+                    </span>
+                    <div>
+                        <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                            <h5 class="training-toolbar-title mb-0">Daftar Training</h5>
+                            <span class="training-count">
+                                <i class="bx bx-layer" aria-hidden="true"></i>{{ $trainings->total() }} total
+                            </span>
                         </div>
-                        <div class="col-auto d-flex gap-2">
-                            <button type="submit" class="btn btn-primary btn-sm px-3">Search</button>
-                            <a href="{{ route('training.index') }}" class="btn btn-outline-secondary btn-sm px-3">Reset</a>
-                        </div>
+                        <small class="text-muted">Cari dan kelola data pelatihan.</small>
+                    </div>
+                </div>
+                <form action="{{ route('training.index') }}" method="GET" class="training-search w-100">
+                    <label class="visually-hidden" for="training-search">Cari training</label>
+                    <div class="input-group">
+                        <input id="training-search" type="search" name="search" value="{{ request('search') }}"
+                            class="form-control" placeholder="Cari nama atau tema training..." autocomplete="off">
+                        <button type="submit" class="btn btn-outline-primary" aria-label="Cari training">
+                            <i class="bx bx-search" aria-hidden="true"></i>
+                        </button>
+                        @if (request('search'))
+                            <a href="{{ route('training.index') }}" class="btn btn-outline-secondary"
+                                aria-label="Hapus kata pencarian">
+                                <i class="bx bx-x" aria-hidden="true"></i>
+                            </a>
+                        @endif
                     </div>
                 </form>
             </div>
@@ -234,6 +372,7 @@
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table training-table mb-0">
+                        <caption class="visually-hidden">Daftar program training karyawan</caption>
                         <thead>
                             <tr>
                                 <th style="width:44px">#</th>
@@ -241,6 +380,7 @@
                                 <th>Tema</th>
                                 <th>Tanggal</th>
                                 <th class="d-none d-md-table-cell">Lokasi</th>
+                                <th>Silabus</th>
                                 <th class="text-center">Total Peserta</th>
                                 <th class="text-end">Aksi</th>
                             </tr>
@@ -269,7 +409,22 @@
                                     </td>
                                     <td class="text-nowrap">{{ $training->tanggal_aktual->format('d M Y') }}</td>
                                     <td class="d-none d-md-table-cell">{{ $training->lokasi ?: '—' }}</td>
-                                    <td class="text-center">{{ $training->participants->count() }}</td>
+                                    <td class="text-nowrap">
+                                        @if ($training->silabus)
+                                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($training->silabus) }}"
+                                                class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener"
+                                                aria-label="Lihat silabus {{ $training->nama_pelatihan }}">
+                                                <i class="bx bx-file me-1" aria-hidden="true"></i>Lihat silabus
+                                            </a>
+                                        @else
+                                            <span class="text-muted">Belum ada</span>
+                                        @endif
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="training-participant-count" aria-label="{{ $training->participants->count() }} peserta">
+                                            {{ $training->participants->count() }}
+                                        </span>
+                                    </td>
                                     <td class="text-end text-nowrap">
                                         <div class="d-inline-flex align-items-center gap-1">
                                             <a href="{{ route('training.show', $training) }}"
@@ -288,6 +443,7 @@
                                                 data-tema="{{ $training->tema }}"
                                                 data-tanggal="{{ $training->tanggal_aktual->format('Y-m-d') }}"
                                                 data-lokasi="{{ $training->lokasi }}"
+                                                data-silabus-url="{{ $training->silabus ? \Illuminate\Support\Facades\Storage::disk('public')->url($training->silabus) : '' }}"
                                                 data-sertifikat="{{ $training->sertifikat }}"
                                                 data-keterangan="{{ $training->keterangan }}"
                                                 data-participants="{{ $training->participants->pluck('karyawanstaff_id')->implode(',') }}"
@@ -308,7 +464,10 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="py-5 text-center">
+                                    <td colspan="8" class="py-5 text-center">
+                                        <span class="training-empty-icon" aria-hidden="true">
+                                            <i class="bx bx-book-open"></i>
+                                        </span>
                                         <h6 class="fw-semibold mb-1">
                                             {{ request('search') ? 'Training tidak ditemukan' : 'Belum ada data training' }}
                                         </h6>
@@ -353,6 +512,7 @@
             <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content">
                     <form id="trainingForm" class="training-form d-flex flex-column overflow-hidden" method="POST"
+                        enctype="multipart/form-data"
                         action="{{ $editingTrainingId ? route('training.update', array_merge(['training' => $editingTrainingId], request()->query())) : route('training.store', request()->query()) }}">
                         @csrf
                         <input id="trainingMethod" type="hidden" @if ($editingTrainingId) name="_method" @endif
@@ -373,7 +533,7 @@
 
                         <div class="modal-body">
                             @if ($errors->any() && old('_form'))
-                                <div class="alert alert-danger" role="alert">
+                                <div class="alert hrd-error-alert" role="alert">
                                     @foreach ($errors->all() as $error)
                                         <div>{{ $error }}</div>
                                     @endforeach
@@ -406,11 +566,42 @@
                                         value="{{ old('lokasi') }}" maxlength="255"
                                         placeholder="Contoh: Ruang Rapat, Lantai 2">
                                 </div>
+                                <div class="col-12">
+                                    <label for="trainingSilabus" class="form-label">Silabus</label>
+                                    <div id="trainingSilabusCurrentGroup" class="d-none">
+                                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                                            <a id="trainingSilabusCurrent" class="btn btn-sm btn-outline-primary"
+                                                href="#" target="_blank" rel="noopener">
+                                                <i class="bx bx-file me-1" aria-hidden="true"></i>Lihat silabus
+                                            </a>
+                                            <button id="replaceTrainingSilabus" type="button"
+                                                class="btn btn-sm btn-outline-secondary">
+                                                <i class="bx bx-refresh me-1" aria-hidden="true"></i>Ganti file
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="trainingSilabusUploadGroup">
+                                        <input id="trainingSilabus" type="file" name="silabus"
+                                            class="form-control @error('silabus') is-invalid @enderror"
+                                            accept=".pdf,.doc,.docx">
+                                        <button id="cancelTrainingSilabusReplacement" type="button"
+                                            class="btn btn-sm btn-label-secondary mt-2 d-none">
+                                            Batalkan pilihan file
+                                        </button>
+                                    </div>
+                                    @error('silabus')
+                                        <div class="text-danger small mt-1">{{ $message }}</div>
+                                    @enderror
+                                    <div class="form-text">Format PDF, DOC, atau DOCX; ukuran maksimal 10 MB.</div>
+                                </div>
                             </div>
                             <div id="trainingParticipantsField" class="mb-3">
-                                <label for="trainingParticipants" class="form-label">
-                                    Peserta <span class="text-danger">*</span>
-                                </label>
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                    <label for="trainingParticipantSearch" class="form-label mb-0">
+                                        Peserta <span class="text-danger">*</span>
+                                    </label>
+                                    <span id="trainingParticipantCount" class="badge bg-label-primary">0 dipilih</span>
+                                </div>
                                 <input id="trainingParticipantSearch" type="search" class="form-control mb-2"
                                     placeholder="Cari nama, NPK, atau departemen..." autocomplete="off">
                                 <div id="trainingParticipantList" class="training-participant-list">
@@ -420,9 +611,9 @@
                                             <input class="form-check-input mt-1" type="checkbox" name="karyawanstaff_ids[]"
                                                 value="{{ $karyawanstaff->id }}"
                                                 @checked(in_array((string) $karyawanstaff->id, (array) old('karyawanstaff_ids', []), true))>
-                                            <span>
-                                                <span class="d-block fw-semibold">{{ $karyawanstaff->nama }}</span>
-                                                <span class="small text-muted">
+                                            <span class="training-participant-details">
+                                                <span class="training-participant-name fw-semibold">{{ $karyawanstaff->nama }}</span>
+                                                <span class="training-participant-meta small text-muted">
                                                     {{ $karyawanstaff->npk ?: 'Tanpa NPK' }}
                                                     @if ($karyawanstaff->departement)
                                                         · {{ $karyawanstaff->departement }}
@@ -432,10 +623,7 @@
                                         </label>
                                     @endforeach
                                 </div>
-                                <div class="d-flex justify-content-between align-items-center mt-2">
-                                    <small class="text-muted">Pilih peserta yang mengikuti training ini.</small>
-                                    <small id="trainingParticipantCount" class="text-muted"></small>
-                                </div>
+                                <small class="form-text">Pilih peserta yang mengikuti training ini.</small>
                                 <small id="trainingParticipantEditNote" class="form-text text-warning d-none">
                                     Menghapus peserta saat edit juga akan menghapus isian training peserta tersebut.
                                 </small>
@@ -483,6 +671,39 @@
         const trainingModalEl = document.getElementById('trainingModal');
         const trainingParticipantsField = document.getElementById('trainingParticipantsField');
         const trainingParticipantEditNote = document.getElementById('trainingParticipantEditNote');
+        const trainingSilabusCurrentGroup = document.getElementById('trainingSilabusCurrentGroup');
+        const trainingSilabusCurrent = document.getElementById('trainingSilabusCurrent');
+        const trainingSilabusInput = document.getElementById('trainingSilabus');
+        const cancelTrainingSilabusReplacement = document.getElementById('cancelTrainingSilabusReplacement');
+
+        function setTrainingSilabus(url, showUpload = false) {
+            trainingSilabusCurrent.dataset.url = url || '';
+            trainingSilabusCurrentGroup.classList.toggle('d-none', !url);
+            trainingSilabusCurrent.href = url || '#';
+            trainingSilabusInput.classList.toggle('visually-hidden', Boolean(url) && !showUpload);
+            trainingSilabusInput.disabled = Boolean(url) && !showUpload;
+            cancelTrainingSilabusReplacement.classList.toggle('d-none', !showUpload);
+            cancelTrainingSilabusReplacement.textContent = url
+                ? 'Batalkan penggantian'
+                : 'Batalkan pilihan file';
+        }
+
+        document.getElementById('replaceTrainingSilabus').addEventListener('click', function () {
+            trainingSilabusInput.disabled = false;
+            trainingSilabusInput.click();
+        });
+
+        trainingSilabusInput.addEventListener('change', function () {
+            if (trainingSilabusInput.files.length > 0) {
+                setTrainingSilabus(trainingSilabusCurrent.dataset.url, true);
+            }
+        });
+
+        cancelTrainingSilabusReplacement.addEventListener('click', function () {
+            trainingSilabusInput.value = '';
+            setTrainingSilabus(trainingSilabusCurrent.dataset.url);
+        });
+
         const trainingParticipantCheckboxes = Array.from(
             document.querySelectorAll('#trainingParticipantList input[name="karyawanstaff_ids[]"]')
         );
@@ -493,6 +714,10 @@
                 return checkbox.checked;
             }).length;
             trainingParticipantCount.textContent = selectedCount + ' peserta dipilih';
+            trainingParticipantCheckboxes.forEach(function (checkbox) {
+                checkbox.closest('.training-participant-option')
+                    .classList.toggle('is-selected', checkbox.checked);
+            });
         }
 
         function setTrainingParticipants(participantIds) {
@@ -531,9 +756,13 @@
                 setTrainingParticipants([]);
                 trainingForm.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]), select, textarea')
                     .forEach(function (field) {
-                        field.value = '';
+                        if (field.type !== 'file') {
+                            field.value = '';
+                        }
                     });
-                trainingModalLabel.textContent = 'Tambah Training';
+                    trainingSilabusInput.value = '';
+                    setTrainingSilabus('');
+                    trainingModalLabel.textContent = 'Tambah Training';
             });
         });
 
@@ -548,6 +777,8 @@
                 document.getElementById('trainingTheme').value = button.dataset.tema;
                 document.getElementById('trainingDate').value = button.dataset.tanggal;
                 document.getElementById('trainingLocation').value = button.dataset.lokasi;
+                trainingSilabusInput.value = '';
+                setTrainingSilabus(button.dataset.silabusUrl);
                 trainingParticipantsField.classList.remove('d-none');
                 trainingParticipantEditNote.classList.remove('d-none');
                 document.getElementById('trainingParticipantSearch').value = '';
@@ -586,6 +817,9 @@
                     if (editButton) {
                         editButton.click();
                         setTrainingParticipants(@json((array) old('karyawanstaff_ids', [])));
+                        @if ($errors->has('silabus'))
+                            setTrainingSilabus(editButton.dataset.silabusUrl, true);
+                        @endif
                     }
                 @else
                     setTrainingParticipants(@json((array) old('karyawanstaff_ids', [])));

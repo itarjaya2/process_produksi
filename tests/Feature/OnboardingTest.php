@@ -8,6 +8,9 @@ beforeEach(function () {
     Schema::dropIfExists('assets');
     Schema::dropIfExists('facilities');
     Schema::dropIfExists('personal');
+    Schema::dropIfExists('offboarding_task_karyawan');
+    Schema::dropIfExists('offboarding_records');
+    Schema::dropIfExists('offboarding_tasks');
     Schema::dropIfExists('onboarding_task_karyawan');
     Schema::dropIfExists('onboarding_tasks');
     Schema::dropIfExists('karyawanstaffs');
@@ -82,9 +85,13 @@ beforeEach(function () {
 
     $migration = require base_path('database/migrations/2026_10_14_000000_create_onboarding_tables.php');
     $migration->up();
+    $offboardingMigration = require base_path('database/migrations/2026_10_23_000000_create_offboarding_tables.php');
+    $offboardingMigration->up();
 });
 
 afterEach(function () {
+    $offboardingMigration = require base_path('database/migrations/2026_10_23_000000_create_offboarding_tables.php');
+    $offboardingMigration->down();
     $migration = require base_path('database/migrations/2026_10_14_000000_create_onboarding_tables.php');
     $migration->down();
     Schema::dropIfExists('training_participants');
@@ -99,12 +106,16 @@ test('HRD can manage master tasks, assign tasks to multiple employees and update
     $firstStaffId = DB::table('karyawanstaffs')->insertGetId([
         'nama' => 'Ayu',
         'npk' => '1001',
+        'departement' => 'HRD',
+        'jabatan' => 'Staff HR',
         'created_at' => now(),
         'updated_at' => now(),
     ]);
     $secondStaffId = DB::table('karyawanstaffs')->insertGetId([
         'nama' => 'Budi',
         'npk' => '1002',
+        'departement' => 'Produksi',
+        'jabatan' => 'Operator',
         'created_at' => now(),
         'updated_at' => now(),
     ]);
@@ -112,6 +123,12 @@ test('HRD can manage master tasks, assign tasks to multiple employees and update
     $this->get(route('onboarding.index'))
         ->assertOk()
         ->assertSee('Daftar Task Onboarding')
+        ->assertSee('Departemen')
+        ->assertSee('Jabatan')
+        ->assertSee('HRD')
+        ->assertSee('Staff HR')
+        ->assertSee('Produksi')
+        ->assertSee('Operator')
         ->assertDontSee('Status Task Karyawan');
 
     $this->post(route('onboarding.tasks.store'), ['nama_task' => 'Orientasi perusahaan'])
@@ -318,7 +335,7 @@ test('HRD can link an asset directly from the employee detail page', function ()
     $this->get(route('staff.show', $staffId))
         ->assertOk()
         ->assertSee('Tambah Fasilitas')
-        ->assertSee('Edit Profil Karyawan');
+        ->assertSee('Edit');
 
     $this->post(route('staff.facilities.store', $staffId), [
         'asset_id' => $assetId,

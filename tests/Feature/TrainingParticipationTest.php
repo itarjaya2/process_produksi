@@ -1,11 +1,16 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     Schema::dropIfExists('training_participants');
     Schema::dropIfExists('trainings');
+    Schema::dropIfExists('offboarding_task_karyawan');
+    Schema::dropIfExists('offboarding_records');
+    Schema::dropIfExists('offboarding_tasks');
     Schema::dropIfExists('onboarding_task_karyawan');
     Schema::dropIfExists('onboarding_tasks');
     Schema::dropIfExists('assets');
@@ -66,9 +71,13 @@ beforeEach(function () {
     $trainingsMigration->up();
     $participantsMigration = require base_path('database/migrations/2026_10_17_000000_create_training_participants_table.php');
     $participantsMigration->up();
+    $offboardingMigration = require base_path('database/migrations/2026_10_23_000000_create_offboarding_tables.php');
+    $offboardingMigration->up();
 });
 
 afterEach(function () {
+    $offboardingMigration = require base_path('database/migrations/2026_10_23_000000_create_offboarding_tables.php');
+    $offboardingMigration->down();
     Schema::dropIfExists('training_participants');
     Schema::dropIfExists('trainings');
     Schema::dropIfExists('onboarding_task_karyawan');
@@ -120,7 +129,6 @@ test('HRD can create a training with participants and see the participant list',
 
     $this->get(route('training.show', $trainingId))
         ->assertOk()
-        ->assertSee('fonts.googleapis.com/css2?family=Material+Symbols+Outlined', false)
         ->assertSee('Ayu')
         ->assertSee('Budi')
         ->assertSee('Jumlah Peserta')
@@ -146,7 +154,7 @@ test('HRD can create a training with participants and see the participant list',
     $this->get(route('training.index'))
         ->assertOk()
         ->assertSee('Total Peserta')
-        ->assertSee('>2</td>', false)
+        ->assertSee('aria-label="2 peserta"', false)
         ->assertSee('href="'.route('training.show', $trainingId).'"', false)
         ->assertSee('title="Detail training"', false)
         ->assertSee('visibility</span>', false)
@@ -208,6 +216,66 @@ test('HRD can edit training participants without clearing existing participant d
     ]);
 });
 
+test('HRD can upload a training syllabus and keep it when editing without a replacement', function () {
+    Storage::fake('public');
+    $staffId = DB::table('karyawanstaffs')->insertGetId([
+        'nama' => 'Ayu',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $this->post(route('training.store'), [
+        '_form' => 'create',
+        'nama_pelatihan' => 'Pelatihan K3',
+        'tanggal_aktual' => '2026-10-17',
+        'karyawanstaff_ids' => [$staffId],
+        'silabus' => UploadedFile::fake()->create('silabus.pdf', 120, 'application/pdf'),
+    ])->assertRedirect();
+
+    $training = DB::table('trainings')->first();
+    expect($training->silabus)->not->toBeNull();
+    Storage::disk('public')->assertExists($training->silabus);
+
+    $this->get(route('training.show', $training->id))
+        ->assertOk()
+        ->assertSee('Lihat Silabus');
+
+    $this->get(route('training.index'))
+        ->assertOk()
+        ->assertSee('Lihat silabus')
+        ->assertSee(
+            'href="'.Storage::disk('public')->url($training->silabus).'"',
+            false
+        );
+
+    $this->put(route('training.update', $training->id), [
+        '_form' => 'edit',
+        'nama_pelatihan' => 'Pelatihan K3',
+        'tanggal_aktual' => '2026-10-17',
+        'karyawanstaff_ids' => [$staffId],
+    ])->assertRedirect(route('training.index'));
+
+    $this->assertDatabaseHas('trainings', [
+        'id' => $training->id,
+        'silabus' => $training->silabus,
+    ]);
+    Storage::disk('public')->assertExists($training->silabus);
+
+    $previousSilabus = $training->silabus;
+    $this->put(route('training.update', $training->id), [
+        '_form' => 'edit',
+        'nama_pelatihan' => 'Pelatihan K3',
+        'tanggal_aktual' => '2026-10-17',
+        'karyawanstaff_ids' => [$staffId],
+        'silabus' => UploadedFile::fake()->create('silabus-baru.pdf', 150, 'application/pdf'),
+    ])->assertRedirect(route('training.index'));
+
+    $replacementSilabus = DB::table('trainings')->where('id', $training->id)->value('silabus');
+    expect($replacementSilabus)->not->toBe($previousSilabus);
+    Storage::disk('public')->assertMissing($previousSilabus);
+    Storage::disk('public')->assertExists($replacementSilabus);
+});
+
 test('HRD can update a staff training record from the staff profile', function () {
     $staffId = DB::table('karyawanstaffs')->insertGetId([
         'nama' => 'Ayu',
@@ -234,7 +302,7 @@ test('HRD can update a staff training record from the staff profile', function (
         ->assertSee('id="trainingResultModal"', false)
         ->assertSee('Isi Hasil Training')
         ->assertSee('id="trainingResultParticipant"', false)
-        ->assertSee('js-edit-training-result')
+        ->assertSee('data-training-result-open')
         ->assertSee('name="nilai_pre_test"', false);
 
     $this->put(route('staff.training-participants.update', [$staffId, $participantId]), [
@@ -256,6 +324,53 @@ test('HRD can update a staff training record from the staff profile', function (
         ->assertSee('>85.5</td>', false)
         ->assertSee('data-post-test="85.5"', false)
         ->assertSee('Memahami prosedur keselamatan kerja.');
+});
+
+test('inactive employees cannot edit training results from their profile', function () {
+    $staffId = DB::table('karyawanstaffs')->insertGetId([
+        'nama' => 'Ayu',
+        'status' => 'TIDAK AKTIF',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $trainingId = DB::table('trainings')->insertGetId([
+        'nama_pelatihan' => 'Pelatihan K3',
+        'tanggal_aktual' => '2026-10-17',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $participantId = DB::table('training_participants')->insertGetId([
+        'training_id' => $trainingId,
+        'karyawanstaff_id' => $staffId,
+        'nilai_pre_test' => 70,
+        'nilai_post_test' => 80,
+        'hasil_training' => 'Sudah memahami materi.',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $this->get(route('staff.show', $staffId))
+        ->assertOk()
+        ->assertSee('Pelatihan K3')
+        ->assertSee('Sudah memahami materi.')
+        ->assertSee('Hasil training hanya dapat dilihat.')
+        ->assertDontSee('Isi Hasil Training')
+        ->assertDontSee('id="trainingResultModal"', false);
+
+    $this->from(route('staff.show', $staffId))
+        ->put(route('staff.training-participants.update', [$staffId, $participantId]), [
+            'nilai_pre_test' => 95,
+            'nilai_post_test' => 100,
+            'hasil_training' => 'Diubah setelah karyawan tidak aktif.',
+        ])
+        ->assertSessionHasErrors('training');
+
+    $this->assertDatabaseHas('training_participants', [
+        'id' => $participantId,
+        'nilai_pre_test' => 70,
+        'nilai_post_test' => 80,
+        'hasil_training' => 'Sudah memahami materi.',
+    ]);
 });
 
 test('training score formatting omits unnecessary trailing zeroes', function () {

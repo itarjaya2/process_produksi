@@ -14,21 +14,27 @@
             --profile-border: #eceef2;
         }
 
+        .profile-flash-success {
+            border: 1px solid #c3e6cb;
+            background: #f0faf4;
+            color: #218838;
+        }
+
         .profile-hero {
             position: relative;
             overflow: hidden;
-            border: 1px solid #e7e8fb;
-            background: linear-gradient(115deg, #f6f7ff 0%, #fff 72%);
+            border: 1px solid #dfe3e8;
+            background: #fff;
         }
 
         .profile-hero::after {
             position: absolute;
-            top: -72px;
-            right: -42px;
-            width: 230px;
-            height: 230px;
+            top: -90px;
+            right: -35px;
+            width: 240px;
+            height: 240px;
             border-radius: 50%;
-            background: rgba(105, 108, 255, .055);
+            background: rgba(105, 108, 255, .04);
             content: "";
             pointer-events: none;
         }
@@ -38,32 +44,84 @@
             z-index: 1;
         }
 
+        .profile-offboarding-countdown {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 2px;
+            text-align: right;
+        }
+
+        .profile-offboarding-countdown strong {
+            color: #946200;
+            font-size: 25px;
+            line-height: 1.2;
+        }
+
+        .profile-offboarding-countdown small {
+            color: #697a8d;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .profile-offboarding-countdown .countdown-label {
+            color: #697a8d;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            line-height: 1.2;
+        }
+
+        .profile-offboarding-countdown.is-urgent strong {
+            color: #b42318;
+        }
+
         .profile-avatar {
             display: flex;
-            width: 82px;
-            height: 82px;
-            flex: 0 0 82px;
+            width: 54px;
+            height: 54px;
+            flex: 0 0 54px;
             align-items: center;
             justify-content: center;
-            border: 4px solid #fff;
-            border-radius: 50%;
-            background: #e7e8ff;
-            box-shadow: 0 2px 12px rgba(45, 50, 90, .1);
-            color: var(--profile-accent);
-            font-size: 26px;
-            font-weight: 700;
+            border-radius: 14px;
+            background: var(--profile-accent);
+            color: #fff;
+            font-size: 24px;
         }
 
         .profile-name {
-            color: #333544;
-            font-size: clamp(20px, 3vw, 25px);
+            color: var(--profile-text);
+            font-size: clamp(24px, 3.5vw, 32px);
             font-weight: 700;
-            line-height: 1.25;
+            line-height: 1.15;
+            overflow-wrap: anywhere;
         }
 
         .profile-meta {
-            color: var(--profile-muted);
+            color: #697a8d;
             font-size: 13px;
+        }
+
+        .profile-meta-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 12px;
+        }
+
+        .profile-meta-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 9px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .profile-meta-badge .material-symbols-outlined {
+            font-size: 14px;
         }
 
         .profile-status,
@@ -403,10 +461,10 @@
 
         @media (max-width: 575.98px) {
             .profile-avatar {
-                width: 68px;
-                height: 68px;
-                flex-basis: 68px;
-                font-size: 22px;
+                width: 46px;
+                height: 46px;
+                flex-basis: 46px;
+                border-radius: 12px;
             }
 
             .profile-nav {
@@ -479,20 +537,24 @@
 
     @php
         $isActiveEmployee = $karyawanstaff->status === 'AKTIF';
+        $isInactiveEmployee = in_array($karyawanstaff->status, ['TIDAK AKTIF', 'TIDAKAKTIF'], true);
         $employeeStatusLabel = match ($karyawanstaff->status) {
             'ONBOARDING' => 'Onboarding',
             'AKTIF' => 'Aktif',
+            'OFFBOARDING' => 'Offboarding',
             'TIDAK AKTIF', 'TIDAKAKTIF' => 'Tidak Aktif',
             default => 'Belum diisi',
         };
-        $nameParts = preg_split('/\s+/', trim($karyawanstaff->nama ?? ''));
-        $initials = collect($nameParts)
-            ->filter()
-            ->take(2)
-            ->map(fn ($part) => \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($part, 0, 1)))
-            ->implode('');
-
         $personal = $karyawanstaff->personal;
+        $lastWorkingDay = $offboardingRecord?->tanggal_kerja_terakhir;
+        $isOffboarding = $karyawanstaff->status === 'OFFBOARDING' && $offboardingRecord;
+        $daysUntilLastWorkingDay = $isOffboarding && $lastWorkingDay?->isAfter(today())
+            ? today()->diffInDays($lastWorkingDay)
+            : null;
+        $isLastWorkingDayToday = $isOffboarding && $lastWorkingDay?->isToday();
+        $daysSinceLastWorkingDay = $isOffboarding && $lastWorkingDay?->isBefore(today())
+            ? $lastWorkingDay->diffInDays(today())
+            : null;
         $profilePersonal = [
             'Identitas Dasar' => [
                 'Nama Lengkap' => $karyawanstaff->nama ?: 'Belum diisi',
@@ -531,6 +593,7 @@
                 'Status Karyawan' => match ($karyawanstaff->status) {
                     'AKTIF' => 'Aktif',
                     'ONBOARDING' => 'Onboarding',
+                    'OFFBOARDING' => 'Offboarding',
                     'TIDAK AKTIF', 'TIDAKAKTIF' => 'Tidak Aktif',
                     default => 'Belum diisi',
                 },
@@ -560,16 +623,26 @@
         if ($karyawanstaff->status === 'ONBOARDING') {
             $profileTabs[] = ['id' => 'onboarding', 'label' => 'Onboarding', 'icon' => 'checklist'];
         }
+        if ($karyawanstaff->status === 'OFFBOARDING' && $offboardingRecord) {
+            $profileTabs[] = ['id' => 'offboarding', 'label' => 'Offboarding', 'icon' => 'assignment_return'];
+        }
         $profileTabs[] = ['id' => 'training', 'label' => 'Training', 'icon' => 'school'];
         $completedOnboardingTasks = $karyawanstaff->onboardingAssignments
             ->where('status', 'selesai')
             ->count();
         $totalOnboardingTasks = $karyawanstaff->onboardingAssignments->count();
+        $completedOffboardingTasks = $karyawanstaff->offboardingAssignments
+            ->where('status', 'selesai')
+            ->count();
+        $totalOffboardingTasks = $karyawanstaff->offboardingAssignments->count();
     @endphp
 
     <div class="container-xxl flex-grow-1 container-p-y employee-profile">
         @if (session('success'))
-            <div class="alert alert-success" role="status">{{ session('success') }}</div>
+            <div class="alert profile-flash-success d-flex align-items-center gap-2" role="status" aria-live="polite">
+                <i class="bx bx-check-circle" aria-hidden="true"></i>
+                <span>{{ session('success') }}</span>
+            </div>
         @endif
         @if (session('error'))
             <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
@@ -591,9 +664,16 @@
             </div> 
             
             <div class="d-flex gap-2">
+                @if ($karyawanstaff->status === 'AKTIF')
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#startOffboardingModal">
+                        <span class="material-symbols-outlined align-middle me-1" style="font-size:17px" aria-hidden="true">logout</span>
+                        Mulai Offboarding
+                    </button>
+                @endif
                 <a href="{{ route('staff.edit', $karyawanstaff->id) }}" class="btn btn-primary btn-sm">
                     <span class="material-symbols-outlined align-middle me-1" style="font-size:17px">edit</span>
-                    Edit Profil Karyawan
+                    Edit
                 </a>
                 <a href="{{ route('staff.index') }}" class="btn btn-outline-secondary btn-sm">
                     <span class="material-symbols-outlined align-middle me-1" style="font-size:17px">arrow_back</span>
@@ -604,24 +684,55 @@
 
         <section class="card profile-hero mb-3" aria-label="Ringkasan karyawan">
             <div class="card-body p-4 profile-hero-content">
-                <div class="d-flex align-items-center flex-wrap gap-3 gap-md-4">
-                    <div class="profile-avatar" aria-hidden="true">{{ $initials ?: '?' }}</div>
-                    <div class="flex-grow-1">
-                        <div class="profile-name mb-1">{{ $karyawanstaff->nama ?: 'Nama belum diisi' }}</div>
-                        <div class="profile-meta mb-3">
-                            {{ $karyawanstaff->jabatan ?: 'Jabatan belum diisi' }}
-                            @if ($karyawanstaff->departement)
-                                <span class="mx-1">·</span>{{ $karyawanstaff->departement }}
-                            @endif
-                            @if ($karyawanstaff->npk)
-                                <span class="mx-1">·</span>NPK {{ $karyawanstaff->npk }}
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 gap-md-4">
+                    <div class="d-flex align-items-center flex-wrap gap-3 gap-md-4 flex-grow-1">
+                        <div class="profile-avatar" aria-hidden="true"><i class="bx bx-user"></i></div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <div class="profile-name mb-0">{{ $karyawanstaff->nama ?: 'Nama belum diisi' }}</div>
+                                <span class="profile-status {{ $isActiveEmployee ? '' : (in_array($karyawanstaff->status, ['ONBOARDING', 'OFFBOARDING'], true) ? 'is-onboarding' : 'is-inactive') }}">
+                                    <span class="status-dot" aria-hidden="true"></span>
+                                    Karyawan {{ $employeeStatusLabel }}
+                                </span>
+                            </div>
+                            <div class="profile-meta-badges">
+                                @if ($karyawanstaff->jabatan)
+                                    <span class="badge bg-label-primary profile-meta-badge">
+                                        <span class="material-symbols-outlined" aria-hidden="true">work</span>
+                                        {{ $karyawanstaff->jabatan }}
+                                    </span>
+                                @endif
+                                @if ($karyawanstaff->departement)
+                                    <span class="badge bg-label-primary profile-meta-badge">
+                                        <span class="material-symbols-outlined" aria-hidden="true">domain</span>
+                                        {{ $karyawanstaff->departement }}
+                                    </span>
+                                @endif
+                                @if ($karyawanstaff->npk)
+                                    <span class="badge bg-label-primary profile-meta-badge">
+                                        <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+                                        NPK: {{ $karyawanstaff->npk }}
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                    @if ($isOffboarding)
+                        <div class="profile-offboarding-countdown {{ $isLastWorkingDayToday || $daysSinceLastWorkingDay !== null ? 'is-urgent' : '' }}"
+                            role="status" aria-live="polite">
+                            <small class="countdown-label">HARI TERAKHIR KERJA</small>
+                            @if ($daysUntilLastWorkingDay !== null)
+                                <strong>H-{{ $daysUntilLastWorkingDay }}</strong>
+                                <small>{{ $lastWorkingDay->format('d M Y') }}</small>
+                            @elseif ($isLastWorkingDayToday)
+                                <strong>HARI INI</strong>
+                                <small>{{ $lastWorkingDay->format('d M Y') }}</small>
+                            @else
+                                <strong>Lewat {{ $daysSinceLastWorkingDay }} hari</strong>
+                                <small>{{ $lastWorkingDay->format('d M Y') }}</small>
                             @endif
                         </div>
-                        <span class="profile-status {{ $isActiveEmployee ? '' : ($karyawanstaff->status === 'ONBOARDING' ? 'is-onboarding' : 'is-inactive') }}">
-                            <span class="status-dot" aria-hidden="true"></span>
-                            Karyawan {{ $employeeStatusLabel }}
-                        </span>
-                    </div>
+                    @endif
                 </div>
             </div>
         </section>
@@ -672,6 +783,7 @@
                                 <p class="personal-summary-value">{{ match ($karyawanstaff->status) {
                                     'ONBOARDING' => 'Onboarding',
                                     'AKTIF' => 'Aktif',
+                                    'OFFBOARDING' => 'Offboarding',
                                     'TIDAK AKTIF', 'TIDAKAKTIF' => 'Tidak Aktif',
                                     default => 'Belum diisi',
                                 } }}</p>
@@ -763,9 +875,10 @@
                         </div>
                         <div class="row g-3 mt-1">
                             <div class="col-12">
-                                <div class="info-card">
+                                <section class="info-card" id="employee-facilities" tabindex="-1"
+                                    aria-labelledby="employee-facilities-heading">
                                     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                        <h6 class="info-card-title mb-0">
+                                        <h6 class="info-card-title mb-0" id="employee-facilities-heading">
                                             <span class="material-symbols-outlined">apparel</span>
                                             Fasilitas
                                         </h6>
@@ -796,7 +909,7 @@
                                             </tbody>
                                         </table>
                                     </div>
-                                </div>
+                                </section>
                             </div>
                         </div>
                     </div>
@@ -812,13 +925,21 @@
                             <h5 class="profile-panel-title">Onboarding</h5>
                             <p class="profile-panel-description">Daftar task onboarding dan status pengerjaan karyawan.</p>
                         </div>
-                        @if ($availableOnboardingTasks->isNotEmpty())
-                            <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
-                                data-bs-target="#addOnboardingTaskModal">
-                                Tambah Task
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" id="onboardingFacilityShortcut"
+                                class="btn btn-outline-primary btn-sm" aria-controls="panel-employee">
+                                <span class="material-symbols-outlined align-middle me-1" style="font-size:17px"
+                                    aria-hidden="true">apparel</span>
+                                Lihat Fasilitas
                             </button>
-                        @endif
-                        <a href="{{ route('onboarding.index') }}" class="btn btn-outline-primary btn-sm">Kelola onboarding</a>
+                            @if ($availableOnboardingTasks->isNotEmpty())
+                                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                                    data-bs-target="#addOnboardingTaskModal">
+                                    Tambah Task
+                                </button>
+                            @endif
+                            <a href="{{ route('onboarding.index') }}" class="btn btn-outline-primary btn-sm">Kelola onboarding</a>
+                        </div>
                     </div>
                     <div class="profile-panel-content">
                         @if ($totalOnboardingTasks > 0)
@@ -934,6 +1055,181 @@
                 </section>
             @endif
 
+            @if ($offboardingRecord)
+                <section class="tab-pane fade" id="panel-offboarding" role="tabpanel"
+                    aria-labelledby="tab-offboarding" tabindex="0">
+                    <div class="profile-panel">
+                        <div class="profile-panel-heading">
+                            <div class="profile-panel-icon"><span class="material-symbols-outlined" aria-hidden="true">assignment_return</span></div>
+                            <div class="flex-grow-1">
+                                <h5 class="profile-panel-title">Offboarding</h5>
+                                <p class="profile-panel-description">
+                                    {{ $karyawanstaff->status === 'OFFBOARDING'
+                                        ? 'Selesaikan checklist sebelum tanggal kerja terakhir dan persetujuan akhir HR.'
+                                        : 'Riwayat checklist dan data pengunduran diri karyawan ini.' }}
+                                </p>
+                            </div>
+                            @if ($karyawanstaff->status === 'OFFBOARDING' && $availableOffboardingTasks->isNotEmpty())
+                                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                                    data-bs-target="#addOffboardingTaskModal">
+                                    Tambah Task
+                                </button>
+                            @endif
+                            @if ($karyawanstaff->status === 'OFFBOARDING')
+                                <a href="{{ route('offboarding.index') }}" class="btn btn-outline-primary btn-sm">Kelola offboarding</a>
+                            @endif
+                        </div>
+                        <div class="profile-panel-content">
+                            @if ($offboardingRecord)
+                                <div class="row g-3 mb-4">
+                                    <div class="col-sm-6 col-lg-4">
+                                        <div class="personal-summary-item">
+                                            <div class="personal-summary-label">Tanggal Pengajuan</div>
+                                            <p class="personal-summary-value">{{ $offboardingRecord->tanggal_pengajuan->format('d M Y') }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-4">
+                                        <div class="personal-summary-item">
+                                            <div class="personal-summary-label">Hari Kerja Terakhir</div>
+                                            <p class="personal-summary-value">{{ $offboardingRecord->tanggal_kerja_terakhir->format('d M Y') }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-lg-4">
+                                        <div class="personal-summary-item">
+                                            <div class="personal-summary-label">Catatan HR</div>
+                                            <p class="personal-summary-value">{{ $offboardingRecord->catatan ?: 'Tidak ada catatan' }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if ($totalOffboardingTasks > 0)
+                                @php
+                                    $offboardingProgress = (int) round(
+                                        ($completedOffboardingTasks / $totalOffboardingTasks) * 100
+                                    );
+                                @endphp
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between small text-muted mb-1">
+                                        <span>{{ $completedOffboardingTasks }} dari {{ $totalOffboardingTasks }} task selesai</span>
+                                        <span>{{ $offboardingProgress }}%</span>
+                                    </div>
+                                    <div class="progress" style="height:8px" role="progressbar"
+                                        aria-label="Progress offboarding"
+                                        aria-valuenow="{{ $offboardingProgress }}" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="progress-bar" style="width:{{ $offboardingProgress }}%"></div>
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if ($karyawanstaff->status === 'OFFBOARDING')
+                                <form id="offboardingStatusesForm"
+                                    action="{{ route('offboarding.staff.statuses', $karyawanstaff) }}" method="POST">
+                                    @csrf
+                                    @method('PATCH')
+                            @endif
+                            <div class="table-responsive">
+                                @php($canUpdateOffboarding = $karyawanstaff->status === 'OFFBOARDING')
+                                    <table class="table profile-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Task</th>
+                                                <th>Status</th>
+                                                @if ($canUpdateOffboarding)
+                                                    <th>Perbarui Status</th>
+                                                @endif
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @forelse ($karyawanstaff->offboardingAssignments as $assignment)
+                                                <tr>
+                                                    <td class="fw-semibold">{{ $assignment->offboardingTask->nama_task }}</td>
+                                                    <td>
+                                                        <span class="item-status {{ $assignment->status === 'selesai' ? 'is-ready' : 'is-info' }}">
+                                                            {{ ucfirst($assignment->status) }}
+                                                        </span>
+                                                    </td>
+                                                    @if ($canUpdateOffboarding)
+                                                        <td>
+                                                            <select name="statuses[{{ $assignment->id }}]" class="form-select form-select-sm"
+                                                                aria-label="Status task {{ $assignment->offboardingTask->nama_task }}">
+                                                                <option value="belum selesai" @selected($assignment->status === 'belum selesai')>Belum selesai</option>
+                                                                <option value="selesai" @selected($assignment->status === 'selesai')>Selesai</option>
+                                                            </select>
+                                                        </td>
+                                                    @endif
+                                                </tr>
+                                            @empty
+                                                <tr>
+                                                    <td colspan="{{ $canUpdateOffboarding ? 3 : 2 }}" class="text-center text-muted">
+                                                        Belum ada task. Tambahkan task melalui pengelolaan Offboarding.
+                                                    </td>
+                                                </tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                            </div>
+                            @if ($karyawanstaff->status === 'OFFBOARDING')
+                            </form>
+                            @endif
+
+                            @if ($karyawanstaff->status === 'OFFBOARDING' && $totalOffboardingTasks > 0)
+                                <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                    <button type="submit" form="offboardingStatusesForm" class="btn btn-outline-primary">
+                                        Simpan Checklist
+                                    </button>
+                                    @if ($completedOffboardingTasks === $totalOffboardingTasks)
+                                        <form action="{{ route('offboarding.staff.complete', $karyawanstaff) }}" method="POST"
+                                            onsubmit="return confirm('Selesaikan offboarding dan ubah status karyawan menjadi Tidak Aktif?')">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn btn-primary"
+                                                @disabled($offboardingRecord?->tanggal_kerja_terakhir?->isFuture())>
+                                                Selesaikan Offboarding
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+                                @if ($offboardingRecord?->tanggal_kerja_terakhir?->isFuture())
+                                    <p class="form-text text-end mt-2 mb-0">
+                                        Status menjadi Tidak Aktif setelah {{ $offboardingRecord->tanggal_kerja_terakhir->format('d M Y') }}.
+                                    </p>
+                                @endif
+                            @endif
+                        </div>
+                    </div>
+                    @if ($karyawanstaff->status === 'OFFBOARDING' && $availableOffboardingTasks->isNotEmpty())
+                        <div class="modal fade" id="addOffboardingTaskModal" tabindex="-1"
+                            aria-labelledby="addOffboardingTaskModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <form action="{{ route('offboarding.staff.assign', $karyawanstaff) }}" method="POST">
+                                        @csrf
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="addOffboardingTaskModalLabel">Tambah Task Offboarding</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <label for="offboarding-task-select" class="form-label">Pilih task</label>
+                                            <select id="offboarding-task-select" name="offboarding_task_id" class="form-select" required>
+                                                <option value="" disabled selected>Pilih task offboarding</option>
+                                                @foreach ($availableOffboardingTasks as $task)
+                                                    <option value="{{ $task->id }}">{{ $task->nama_task }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                                            <button type="submit" class="btn btn-primary">Tambahkan</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+                </section>
+            @endif
+
             <section class="tab-pane fade" id="panel-training" role="tabpanel"
                 aria-labelledby="tab-training" tabindex="0">
                 <div class="profile-panel">
@@ -943,12 +1239,14 @@
                             <h5 class="profile-panel-title">Training</h5>
                             <p class="profile-panel-description">Daftar training dan isian hasil yang diperoleh karyawan.</p>
                         </div>
-                        <button type="button" class="btn btn-outline-primary btn-sm ms-auto"
-                            data-training-result-open
-                            data-bs-toggle="modal" data-bs-target="#trainingResultModal"
-                            @disabled($karyawanstaff->trainingParticipants->isEmpty())>
-                            Isi Hasil Training
-                        </button>
+                        @unless ($isInactiveEmployee)
+                            <button type="button" class="btn btn-outline-primary btn-sm ms-auto"
+                                data-training-result-open
+                                data-bs-toggle="modal" data-bs-target="#trainingResultModal"
+                                @disabled($karyawanstaff->trainingParticipants->isEmpty())>
+                                Isi Hasil Training
+                            </button>
+                        @endunless
                     </div>
                     <div class="profile-panel-content">
                         <div class="table-responsive">
@@ -990,12 +1288,73 @@
                         <p class="form-text mt-3 mb-0">
                             Nilai menggunakan rentang 0–100. Data boleh dikosongkan jika belum tersedia.
                         </p>
+                        @if ($isInactiveEmployee && $karyawanstaff->trainingParticipants->isNotEmpty())
+                            <p class="form-text mt-2 mb-0">Karyawan tidak aktif. Hasil training hanya dapat dilihat.</p>
+                        @endif
                     </div>
                 </div>
 
             </section>
 
         </div>
+
+        @if ($karyawanstaff->status === 'AKTIF')
+            <div class="modal fade" id="startOffboardingModal" tabindex="-1"
+                aria-labelledby="startOffboardingModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <form action="{{ route('offboarding.staff.start', $karyawanstaff) }}" method="POST">
+                            @csrf
+                            <input type="hidden" name="_form" value="start-offboarding">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="startOffboardingModalLabel">Mulai Offboarding</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p class="text-muted small">
+                                    Catat pengunduran diri yang sudah diterima HR. Task aktif akan dibuat sebagai checklist karyawan.
+                                </p>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="offboardingRequestDate" class="form-label">Tanggal pengajuan <span class="text-danger">*</span></label>
+                                        <input id="offboardingRequestDate" type="date" name="tanggal_pengajuan"
+                                            class="form-control @error('tanggal_pengajuan') is-invalid @enderror"
+                                            value="{{ old('tanggal_pengajuan', now()->toDateString()) }}"
+                                            max="{{ now()->toDateString() }}" required>
+                                        @error('tanggal_pengajuan')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="offboardingLastDate" class="form-label">Hari kerja terakhir <span class="text-danger">*</span></label>
+                                        <input id="offboardingLastDate" type="date" name="tanggal_kerja_terakhir"
+                                            class="form-control @error('tanggal_kerja_terakhir') is-invalid @enderror"
+                                            value="{{ old('tanggal_kerja_terakhir') }}" required>
+                                        @error('tanggal_kerja_terakhir')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="offboardingNotes" class="form-label">Catatan HR</label>
+                                        <textarea id="offboardingNotes" name="catatan" rows="3"
+                                            class="form-control @error('catatan') is-invalid @enderror"
+                                            maxlength="2000">{{ old('catatan') }}</textarea>
+                                        @error('catatan')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                        <div class="form-text">Contoh: tanggal surat diterima atau catatan masa pemberitahuan.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn btn-danger">Mulai Offboarding</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endif
 
         <div class="modal fade" id="addFacilityModal" tabindex="-1"
             aria-labelledby="addFacilityModalLabel" aria-hidden="true">
@@ -1069,6 +1428,7 @@
             </div>
         </div>
 
+        @unless ($isInactiveEmployee)
         <div class="modal fade" id="trainingResultModal" tabindex="-1"
             aria-labelledby="trainingResultModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
@@ -1129,6 +1489,7 @@
                 </div>
             </div>
         </div>
+        @endunless
     </div>
     <script>
         @if ($errors->has('asset_id') || $errors->has('tanggal_pemberian') || $errors->has('kondisi') || $errors->has('tanggal_pengembalian') || $errors->has('keterangan'))
@@ -1136,7 +1497,33 @@
                 bootstrap.Modal.getOrCreateInstance(document.getElementById('addFacilityModal')).show();
             });
         @endif
+        @if ($errors->any() && old('_form') === 'start-offboarding')
+            document.addEventListener('DOMContentLoaded', function () {
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('startOffboardingModal')).show();
+            });
+        @endif
 
+        const onboardingFacilityShortcut = document.getElementById('onboardingFacilityShortcut');
+        if (onboardingFacilityShortcut) {
+            onboardingFacilityShortcut.addEventListener('click', function () {
+                const employeeTab = document.getElementById('tab-employee');
+                const facilitySection = document.getElementById('employee-facilities');
+                const focusFacilitySection = function () {
+                    facilitySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    facilitySection.focus({ preventScroll: true });
+                };
+
+                if (employeeTab.classList.contains('active')) {
+                    focusFacilitySection();
+                    return;
+                }
+
+                employeeTab.addEventListener('shown.bs.tab', focusFacilitySection, { once: true });
+                bootstrap.Tab.getOrCreateInstance(employeeTab).show();
+            });
+        }
+
+        @unless ($isInactiveEmployee)
         const trainingResultModal = document.getElementById('trainingResultModal');
         const trainingResultForm = document.getElementById('trainingResultForm');
         const trainingResultParticipant = document.getElementById('trainingResultParticipant');
@@ -1188,5 +1575,6 @@
                 }
             });
         @endif
+        @endunless
     </script>
 @endsection

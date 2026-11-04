@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('tema')->nullable();
             $table->date('tanggal_aktual');
             $table->string('lokasi')->nullable();
+            $table->string('silabus')->nullable();
             $table->timestamps();
         });
     }

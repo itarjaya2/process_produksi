@@ -118,7 +118,7 @@
                                             <option value="" selected>--Pilih Pengawas--</option>
                                             <option value="">TIDAK ADA</option>
                                             @foreach ($karyawanstaff as $staff)
-                                                @if ($staff->departement == 'Produksi' && $staff->jabatan == 'PENGAWAS' && $staff->status == 'AKTIF')
+                                                @if ($staff->departement == 'Produksi' && $staff->jabatan == 'PENGAWAS' && in_array($staff->status, ['AKTIF', 'OFFBOARDING'], true))
                                                     <option>{{ $staff->nama }}</option>
                                                 @endif
                                             @endforeach

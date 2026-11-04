@@ -6,9 +6,48 @@
     <style>
         /* ---------- Card ---------- */
         .department-card {
-            border: 1px solid #eceef1;
+            border: 1px solid #e4e6e8;
             border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(50, 50, 93, .05);
+            box-shadow: 0 2px 10px rgba(50, 50, 93, .04);
+        }
+
+        .department-page-heading {
+            color: #697a8d;
+            font-size: 12px;
+        }
+
+        .department-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            border: 1px solid #e7e8ff;
+            border-radius: 5px;
+            background: #f1f1ff;
+            color: #696cff;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .department-toolbar-icon {
+            display: inline-flex;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #f1f1ff;
+            color: #696cff;
+            font-size: 21px;
+        }
+
+        .department-toolbar-title {
+            color: #434455;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.25;
         }
 
         /* ---------- Focus states ---------- */
@@ -41,7 +80,7 @@
         }
 
         .department-table > tbody > tr > td {
-            padding: 14px 16px;
+            padding: 13px 16px;
             border-bottom: 1px solid #f2f3f5;
             color: #5d5f6e;
             font-size: 13px;
@@ -65,13 +104,92 @@
             font-weight: 600;
         }
 
+        .department-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .department-name-icon {
+            display: inline-flex;
+            width: 34px;
+            height: 34px;
+            flex: 0 0 34px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: #f1f1ff;
+            color: #696cff;
+            font-size: 17px;
+        }
+
         .department-action-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 32px;
-            height: 32px;
+            width: 36px;
+            height: 36px;
             padding: 0;
+        }
+
+        .department-toolbar {
+            background: #fff;
+            padding: 18px 20px;
+        }
+
+        .department-search {
+            max-width: 360px;
+        }
+
+        .department-form .form-control {
+            min-height: 44px;
+        }
+
+        .department-empty-icon {
+            display: inline-flex;
+            width: 52px;
+            height: 52px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            border-radius: 14px;
+            background: #f1f1ff;
+            color: #696cff;
+            font-size: 25px;
+        }
+
+        .hrd-success-alert {
+            border: 1px solid #c3e6cb;
+            background: #f0faf4;
+            color: #218838;
+        }
+
+        .hrd-error-alert {
+            border: 1px solid #f1c1c5;
+            background: #fff5f5;
+            color: #a9323e;
+        }
+
+        @media (max-width: 575.98px) {
+            .department-search {
+                max-width: none;
+            }
+
+            .department-toolbar {
+                align-items: stretch !important;
+                padding: 16px;
+            }
+
+            .department-action-btn {
+                width: 44px;
+                height: 44px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .department-table > tbody > tr {
+                transition: none;
+            }
         }
     </style>
 
@@ -79,29 +197,31 @@
         {{-- ===== Header ===== --}}
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
             <div>
+                <div class="department-page-heading mb-1">HRD <span class="mx-1">/</span> Departemen</div>
                 <h4 class="fw-bold mb-1">Manajemen Departemen</h4>
-                <small class="text-muted">HRD &nbsp;/&nbsp; Departemen &nbsp;·&nbsp; Kelola departemen yang digunakan pada data karyawan</small>
+                <p class="text-muted mb-0">Kelola departemen yang digunakan pada data karyawan.</p>
             </div>
             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#departmentModal">
-                <i class="bx bx-plus me-1"></i> Tambah Departemen
+                <i class="bx bx-plus me-1" aria-hidden="true"></i>Tambah Departemen
             </button>
         </div>
 
         {{-- ===== Alerts ===== --}}
         @if (session('success'))
-            <div class="alert alert-success alert-dismissible js-auto-dismiss" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            <div class="alert hrd-success-alert alert-dismissible js-auto-dismiss d-flex align-items-center gap-2" role="status" aria-live="polite">
+                <i class="bx bx-check-circle" aria-hidden="true"></i>
+                <span>{{ session('success') }}</span>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Tutup"></button>
             </div>
         @endif
         @if (session('error'))
-            <div class="alert alert-danger alert-dismissible" role="alert">
+            <div class="alert hrd-error-alert alert-dismissible" role="alert">
                 {{ session('error') }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
             </div>
         @endif
         @if (isset($errors) && $errors->any() && !old('_form'))
-            <div class="alert alert-danger" role="alert">
+            <div class="alert hrd-error-alert" role="alert">
                 <ul class="mb-0 ps-3">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -112,20 +232,33 @@
         {{-- ===== Active filter ===== --}}
         @if (request()->filled('search'))
             <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
-                <small class="text-muted">Hasil pencarian untuk:</small>
-                <span class="badge rounded-pill bg-primary">{{ request('search') }}</span>
-                <a href="{{ route('departemen.index') }}" class="btn btn-sm btn-outline-danger">Hapus filter</a>
+                <small class="text-muted">Hasil pencarian:</small>
+                <span class="badge rounded-pill bg-label-primary">{{ request('search') }}</span>
+                <a href="{{ route('departemen.index') }}" class="btn btn-sm btn-label-secondary">
+                    <i class="bx bx-x me-1" aria-hidden="true"></i>Hapus pencarian
+                </a>
             </div>
         @endif
 
         {{-- ===== Table card ===== --}}
         <div class="card department-card overflow-hidden">
             <div class="card-header department-toolbar d-flex align-items-center justify-content-between flex-wrap gap-3 border-bottom">
-                <div>
-                    <h5 class="mb-1">Daftar Departemen</h5>
-                    <small class="text-muted">Cari, ubah, dan hapus data departemen</small>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="department-toolbar-icon" aria-hidden="true">
+                        <i class="bx bx-buildings"></i>
+                    </span>
+                    <div>
+                        <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                            <h5 class="department-toolbar-title mb-0">Daftar Departemen</h5>
+                            <span class="department-count">
+                                <i class="bx bx-layer" aria-hidden="true"></i>
+                                {{ $departemens->total() }} total
+                            </span>
+                        </div>
+                        <small class="text-muted">Kelola daftar departemen yang digunakan pada data karyawan.</small>
+                    </div>
                 </div>
-                <form action="{{ route('departemen.index') }}" method="GET" class="w-100" style="max-width:320px">
+                <form action="{{ route('departemen.index') }}" method="GET" class="department-search w-100">
                     <label for="searchDepartemen" class="visually-hidden">Cari departemen</label>
                     <div class="input-group">
                         <input id="searchDepartemen" type="search" name="search" class="form-control"
@@ -146,6 +279,7 @@
             <div class="table-responsive department-table-scroll" role="region"
                 aria-label="Daftar departemen" tabindex="0">
                 <table class="table department-table mb-0">
+                    <caption class="visually-hidden">Daftar departemen yang terdaftar</caption>
                     <thead>
                         <tr>
                             <th style="width:64px">#</th>
@@ -157,7 +291,12 @@
                         @forelse ($departemens as $departemen)
                             <tr>
                                 <td class="text-muted">{{ $departemens->firstItem() + $loop->index }}</td>
-                                <td class="department-name">{{ $departemen->nama_departemen }}</td>
+                                <td>
+                                    <div class="department-name-cell">
+                                        <span class="department-name-icon" aria-hidden="true"><i class="bx bx-buildings"></i></span>
+                                        <span class="department-name">{{ $departemen->nama_departemen }}</span>
+                                    </div>
+                                </td>
                                 <td class="text-end text-nowrap">
                                     <button type="button"
                                         class="btn btn-sm btn-outline-primary department-action-btn js-edit-department"
@@ -167,7 +306,7 @@
                                         data-name="{{ $departemen->nama_departemen }}"
                                         aria-label="Ubah {{ $departemen->nama_departemen }}"
                                         title="Ubah departemen">
-                                        <i class="bx bx-edit-alt"></i>
+                                        <i class="bx bx-edit-alt" aria-hidden="true"></i>
                                     </button>
                                     <button type="button"
                                         class="btn btn-sm btn-outline-danger department-action-btn js-delete-department"
@@ -176,13 +315,14 @@
                                         data-name="{{ $departemen->nama_departemen }}"
                                         aria-label="Hapus {{ $departemen->nama_departemen }}"
                                         title="Hapus departemen">
-                                        <i class="bx bx-trash"></i>
+                                        <i class="bx bx-trash" aria-hidden="true"></i>
                                     </button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
                                 <td colspan="3" class="py-5 text-center">
+                                    <span class="department-empty-icon" aria-hidden="true"><i class="bx bx-buildings"></i></span>
                                     <h6 class="fw-semibold mb-1">
                                         {{ request()->filled('search') ? 'Departemen tidak ditemukan' : 'Belum ada data departemen' }}
                                     </h6>
@@ -227,7 +367,7 @@
         <div class="modal fade" id="departmentModal" tabindex="-1" aria-labelledby="departmentModalLabel"
             aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
+                <div class="modal-content border-0 shadow">
                     <form id="departmentForm" class="department-form" method="POST"
                         action="{{ $editingDepartmentId ? route('departemen.update', $editingDepartmentId) : route('departemen.store') }}">
                         @csrf
@@ -250,7 +390,7 @@
 
                         <div class="modal-body">
                             @if (isset($errors) && $errors->any() && old('_form'))
-                                <div class="alert alert-danger" role="alert">
+                                <div class="alert hrd-error-alert" role="alert">
                                     @foreach ($errors->all() as $error)
                                         <div>{{ $error }}</div>
                                     @endforeach

@@ -14,6 +14,7 @@ class Training extends Model
         'tema',
         'tanggal_aktual',
         'lokasi',
+        'silabus',
     ];
 
     protected function casts(): array

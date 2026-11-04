@@ -144,7 +144,7 @@
                         </ul>
                     </li>
                     <li
-                        class="menu-item {{ request()->routeIs('staff.*', 'karyawan.*', 'departemen.*', 'training.*', 'onboarding.*', 'asset.*') ? 'active open' : '' }}">
+                        class="menu-item {{ request()->routeIs('staff.*', 'karyawan.*', 'departemen.*', 'training.*', 'onboarding.*', 'offboarding.*', 'asset.*', 'newlembur.*', 'newlemburstaff.*') ? 'active open' : '' }}">
                         <a href="javascript:void(0);" class="menu-link menu-toggle">
                             <i class="menu-icon icon-base bx bx-group"></i>
                             <div data-i18n="HRD">HRD</div>
@@ -175,11 +175,60 @@
                                     <div data-i18n="Onboarding">Onboarding</div>
                                 </a>
                             </li>
+                            <li class="menu-item {{ request()->routeIs('offboarding.*') ? 'active' : '' }}">
+                                <a href="{{ route('offboarding.index') }}" class="menu-link">
+                                    <div data-i18n="Offboarding">Offboarding</div>
+                                </a>
+                            </li>
                             <li class="menu-item {{ request()->routeIs('asset.*') ? 'active' : '' }}">
                                 <a href="{{ route('asset.index') }}" class="menu-link">
                                     <div data-i18n="Asset">Asset</div>
                                 </a>
                             </li>
+                            <li class="menu-item {{ request()->routeIs('newlembur.*') ? 'active' : '' }}">
+                                <a href="{{ route('newlembur.index') }}" class="menu-link">
+                                    <div data-i18n="Overtime Non Staff">Overtime Non Staff</div>
+                                </a>
+                            </li>
+                            <li class="menu-item {{ request()->routeIs('newlemburstaff.*') ? 'active' : '' }}">
+                                <a href="{{ route('newlemburstaff.index') }}" class="menu-link">
+                                    <div data-i18n="Overtime Staff">Overtime Staff</div>
+                                </a>
+                            </li>
+                            @if ($user && $user->roles === 'manager')
+                                <li class="menu-item {{ request()->routeIs('staffspl.*') ? 'active' : '' }}">
+                                    <a href="{{ route('staffspl.index') }}" class="menu-link">
+                                        <div data-i18n="Lembur Staff">Lembur Staff</div>
+                                    </a>
+                                </li>
+                                <li class="menu-item {{ request()->routeIs('splnonstaff.*') ? 'active' : '' }}">
+                                    <a href="{{ route('splnonstaff.index') }}" class="menu-link">
+                                        <div data-i18n="Lembur Non Staff">Lembur Non Staff</div>
+                                    </a>
+                                </li>
+                            @elseif ($user && $user->roles === 'dept')
+                                <li class="menu-item {{ request()->routeIs('splstaff.*') ? 'active' : '' }}">
+                                    <a href="{{ route('splstaff.index') }}" class="menu-link">
+                                        <div data-i18n="Lembur Staff">Lembur Staff</div>
+                                    </a>
+                                </li>
+                                <li class="menu-item {{ request()->routeIs('lembur.*') ? 'active' : '' }}">
+                                    <a href="{{ route('lembur.index') }}" class="menu-link">
+                                        <div data-i18n="Lembur Non Staff">Lembur Non Staff</div>
+                                    </a>
+                                </li>
+                            @elseif ($user && $user->roles === 'kadept')
+                                <li class="menu-item {{ request()->routeIs('kadeptsplstaff.*') ? 'active' : '' }}">
+                                    <a href="{{ route('kadeptsplstaff.index') }}" class="menu-link">
+                                        <div data-i18n="Lembur Staff">Lembur Staff</div>
+                                    </a>
+                                </li>
+                                <li class="menu-item {{ request()->routeIs('lemburkadept.*') ? 'active' : '' }}">
+                                    <a href="{{ route('lemburkadept.index') }}" class="menu-link">
+                                        <div data-i18n="Lembur Non Staff">Lembur Non Staff</div>
+                                    </a>
+                                </li>
+                            @endif
                         </ul>
                     </li>
 
@@ -298,14 +347,12 @@
                                         <div class="dropdown-divider my-1"></div>
                                     </li>
                                     <li>
-                                        <form method="POST" action="">
+                                        <form method="POST" action="{{ route('logout') }}">
                                             @csrf
-                                            <a href=""
-                                                onclick="event.preventDefault(); this.closest('form').submit();"
-                                                class="dropdown-item">
+                                            <button type="submit" class="dropdown-item">
                                                 <i class="icon-base bx bx-power-off icon-md me-3"></i><span>Log
                                                     Out</span>
-                                            </a>
+                                            </button>
                                         </form>
 
                                     </li>

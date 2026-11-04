@@ -26,6 +26,16 @@ class Karyawanstaff extends Model
         return $this->hasMany(OnboardingTaskKaryawan::class, 'karyawanstaff_id');
     }
 
+    public function offboardingAssignments(): HasMany
+    {
+        return $this->hasMany(OffboardingTaskKaryawan::class, 'karyawanstaff_id');
+    }
+
+    public function offboardingRecord(): HasOne
+    {
+        return $this->hasOne(OffboardingRecord::class, 'karyawanstaff_id');
+    }
+
     public function trainingParticipants(): HasMany
     {
         return $this->hasMany(TrainingParticipant::class, 'karyawanstaff_id');
