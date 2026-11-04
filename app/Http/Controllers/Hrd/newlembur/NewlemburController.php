@@ -87,7 +87,7 @@ class NewlemburController extends Controller
             return $this->detailsToJson($header, true, $request);
         });
 
-        return view('role.Hrd.newlembur.index', compact('lemburs', 'karyawans', 'stats'));
+        return view('role.hrd.newlembur.index', compact('lemburs', 'karyawans', 'stats'));
     }
 
     // =====================================================================
@@ -98,7 +98,7 @@ class NewlemburController extends Controller
     {
         $karyawans = Karyawan::query()->orderBy('nama')->get();
 
-        return view('role.Hrd.newlembur.create', compact('karyawans'));
+        return view('role.hrd.newlembur.create', compact('karyawans'));
     }
 
     // =====================================================================
@@ -174,7 +174,7 @@ class NewlemburController extends Controller
         $lembur = $this->detailsToJson($header, false, null, $editableDetails);
         $karyawans = Karyawan::query()->orderBy('nama')->get();
 
-        return view('role.Hrd.newlembur.edit', compact('lembur', 'karyawans'));
+        return view('role.hrd.newlembur.edit', compact('lembur', 'karyawans'));
     }
 
     // =====================================================================
@@ -421,19 +421,19 @@ class NewlemburController extends Controller
         $sheet->setTitle('Lembur Non Staff');
 
         $sheet->fromArray([
-            'TANGGAL', 'ID HEADER / GROUP', 'NAMA KARYAWAN', 'NPK', 'DEPARTEMENT',
+            'TANGGAL', 'ID HEADER / GROUP', 'STATUS', 'NAMA KARYAWAN', 'NPK', 'DEPARTEMENT',
             'JABATAN', 'MULAI', 'BERAKHIR', 'ISTIRAHAT (MENIT)', 'TOTAL JAM',
         ], null, 'A1');
-        $sheet->setCellValue('K1', 'LEMBUR');
-        $sheet->fromArray(LemburKategoriService::EXPORT_CATEGORY_CODES, null, 'K2');
+        $sheet->setCellValue('L1', 'LEMBUR');
+        $sheet->fromArray(LemburKategoriService::EXPORT_CATEGORY_CODES, null, 'L2');
         $sheet->fromArray([
-            'PEKERJAAN', 'HASIL LEMBUR', 'UNIT', 'KETERANGAN', 'PEMBERI PERINTAH', 'STATUS',
-        ], null, 'P1');
+            'PEKERJAAN', 'HASIL LEMBUR', 'UNIT', 'KETERANGAN', 'PEMBERI PERINTAH',
+        ], null, 'Q1');
 
-        foreach (['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'P', 'Q', 'R', 'S', 'T', 'U'] as $column) {
+        foreach (['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'Q', 'R', 'S', 'T', 'U'] as $column) {
             $sheet->mergeCells($column.'1:'.$column.'2');
         }
-        $sheet->mergeCells('K1:O1');
+        $sheet->mergeCells('L1:P1');
         $sheet->getStyle('A1:U2')->getFont()->setBold(true);
         $sheet->getStyle('A1:U2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle('A1:U2')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
@@ -465,24 +465,24 @@ class NewlemburController extends Controller
 
                     $sheet->setCellValue('A'.$row, $header->tgllembur ? Carbon::parse($header->tgllembur)->format('d-m-Y') : '-');
                     $sheet->setCellValue('B'.$row, $header->id);
-                    $sheet->setCellValue('C'.$row, $detail->namakaryawan ?? '-');
-                    $sheet->setCellValue('D'.$row, $detail->npk ?? '-');
-                    $sheet->setCellValue('E'.$row, $detail->departement ?? '-');
-                    $sheet->setCellValue('F'.$row, $detail->jabatan ?? '-');
-                    $sheet->setCellValue('G'.$row, $detail->mulai ? Carbon::parse($detail->mulai)->format('d-m-Y H:i') : '-');
-                    $sheet->setCellValue('H'.$row, $detail->berakhir ? Carbon::parse($detail->berakhir)->format('d-m-Y H:i') : '-');
-                    $sheet->setCellValue('I'.$row, (int) $detail->istirahat);
-                    $sheet->setCellValue('J'.$row, $totalJam ?? '-');
+                    $sheet->setCellValue('C'.$row, $detail->status ?? '-');
+                    $sheet->setCellValue('D'.$row, $detail->namakaryawan ?? '-');
+                    $sheet->setCellValue('E'.$row, $detail->npk ?? '-');
+                    $sheet->setCellValue('F'.$row, $detail->departement ?? '-');
+                    $sheet->setCellValue('G'.$row, $detail->jabatan ?? '-');
+                    $sheet->setCellValue('H'.$row, $detail->mulai ? Carbon::parse($detail->mulai)->format('d-m-Y H:i') : '-');
+                    $sheet->setCellValue('I'.$row, $detail->berakhir ? Carbon::parse($detail->berakhir)->format('d-m-Y H:i') : '-');
+                    $sheet->setCellValue('J'.$row, (int) $detail->istirahat);
+                    $sheet->setCellValue('K'.$row, $totalJam ?? '-');
                     foreach (LemburKategoriService::EXPORT_CATEGORY_CODES as $index => $category) {
-                        $column = Coordinate::stringFromColumnIndex(11 + $index);
+                        $column = Coordinate::stringFromColumnIndex(12 + $index);
                         $sheet->setCellValue($column.$row, $categoryExportValues[$category]);
                     }
-                    $sheet->setCellValue('P'.$row, $detail->pekerjaan ?? '-');
-                    $sheet->setCellValue('Q'.$row, $detail->hasillembur ?? '-');
-                    $sheet->setCellValue('R'.$row, $detail->unit ?? '-');
-                    $sheet->setCellValue('S'.$row, $detail->keteranganpekerjaan ?? '-');
-                    $sheet->setCellValue('T'.$row, $header->pemberiperintah ?? '-');
-                    $sheet->setCellValue('U'.$row, $detail->status ?? '-');
+                    $sheet->setCellValue('Q'.$row, $detail->pekerjaan ?? '-');
+                    $sheet->setCellValue('R'.$row, $detail->hasillembur ?? '-');
+                    $sheet->setCellValue('S'.$row, $detail->unit ?? '-');
+                    $sheet->setCellValue('T'.$row, $detail->keteranganpekerjaan ?? '-');
+                    $sheet->setCellValue('U'.$row, $header->pemberiperintah ?? '-');
 
                     $row++;
                 }
@@ -491,9 +491,9 @@ class NewlemburController extends Controller
 
         if ($row > 3) {
             $lastDataRow = $row - 1;
-            $sheet->getStyle('J3:J'.$lastDataRow)->getNumberFormat()->setFormatCode('0.00');
-            $sheet->getStyle('K3:L'.$lastDataRow)->getNumberFormat()->setFormatCode('0.00');
-            $sheet->getStyle('M3:O'.$lastDataRow)->getNumberFormat()->setFormatCode('0');
+            $sheet->getStyle('K3:K'.$lastDataRow)->getNumberFormat()->setFormatCode('0.00');
+            $sheet->getStyle('L3:M'.$lastDataRow)->getNumberFormat()->setFormatCode('0.00');
+            $sheet->getStyle('N3:P'.$lastDataRow)->getNumberFormat()->setFormatCode('0');
         }
 
         // 9d. Lebarkan kolom agar mudah dibaca.

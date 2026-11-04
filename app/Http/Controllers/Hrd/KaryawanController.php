@@ -64,7 +64,7 @@ class KaryawanController extends Controller
         $karyawans = $query->paginate(15)->withQueryString();
         $departements = Departemen::query()->orderBy('nama_departemen')->pluck('nama_departemen');
 
-        return view('role.hrd.karyawan.karyawandept.listkaryawan', compact(
+        return view('role.Hrd.karyawan.karyawandept.listkaryawan', compact(
             'karyawans',
             'totalKaryawan',
             'totalKaryawanAktif',

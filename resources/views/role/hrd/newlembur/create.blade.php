@@ -73,9 +73,7 @@
                                 <input id="pemberiperintah" type="text" name="pemberiperintah"
                                     class="form-control @error('pemberiperintah') is-invalid @enderror"
                                     value="{{ old('pemberiperintah') }}" maxlength="255" required>
-                                @error('pemberiperintah')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                              
                                 <div class="form-text">Nama orang yang memberi instruksi lembur.</div>
                             </div>
                             <div class="col-12 col-xl-2 d-flex align-items-center pt-xl-4">
@@ -133,9 +131,7 @@
                                                 class="form-control employee-name @error('namakaryawan.'.$index) is-invalid @enderror"
                                                 value="{{ $oldNames[$index] ?? '' }}" placeholder="Cari nama karyawan"
                                                 autocomplete="off" required>
-                                            @error('namakaryawan.'.$index)
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                          
                                         </div>
                                         <div class="col-6 col-md-3 col-xl-2">
                                             <label for="departement-{{ $index }}" class="form-label">Departemen</label>
@@ -154,9 +150,7 @@
                                             <input id="npk-{{ $index }}" type="text" name="npk[]"
                                                 class="form-control employee-npk lembur-readonly @error('npk.'.$index) is-invalid @enderror"
                                                 value="{{ $oldOf('npk', $index) }}" placeholder="Otomatis dari nama" readonly>
-                                            @error('npk.'.$index)
-                                                <div class="invalid-feedback d-block">{{ $message }}</div>
-                                            @enderror
+                                          
                                         </div>
                                         <div class="col-6 col-md-3 col-xl-2">
                                             <label for="mulai-{{ $index }}" class="form-label">
@@ -165,9 +159,7 @@
                                             <input id="mulai-{{ $index }}" type="datetime-local" name="mulai[]"
                                                 class="form-control employee-start @error('mulai.'.$index) is-invalid @enderror"
                                                 value="{{ $oldOf('mulai', $index) }}" required>
-                                            @error('mulai.'.$index)
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                         
                                         </div>
                                         <div class="col-6 col-md-3 col-xl-2">
                                             <label for="berakhir-{{ $index }}" class="form-label">
@@ -176,9 +168,7 @@
                                             <input id="berakhir-{{ $index }}" type="datetime-local" name="berakhir[]"
                                                 class="form-control employee-end @error('berakhir.'.$index) is-invalid @enderror"
                                                 value="{{ $oldOf('berakhir', $index) }}" required>
-                                            @error('berakhir.'.$index)
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                           
                                         </div>
                                         <div class="col-6 col-md-3 col-xl-2">
                                             <label for="istirahat-{{ $index }}" class="form-label">

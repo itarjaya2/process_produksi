@@ -56,6 +56,6 @@ class LemburActivityLogController extends Controller
 
         $logs = $query->latest('created_at')->paginate(20)->withQueryString();
 
-        return view('role.Hrd.lembur.activitylog.index', compact('logs', 'filters'));
+        return view('role.hrd.lembur.activitylog.index', compact('logs', 'filters'));
     }
 }

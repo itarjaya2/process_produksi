@@ -100,9 +100,7 @@
                                     disabled>
                                 <input type="hidden" name="tgllembur"
                                     value="{{ $lembur->tgllembur ? \Carbon\Carbon::parse($lembur->tgllembur)->format('Y-m-d') : '' }}">
-                                @error('tgllembur')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                             
                                 <div class="form-text">Tanggal lembur tidak dapat diubah</div>
                             </div>
                             <div class="col-12 col-md-8 col-xl-6">
@@ -112,9 +110,7 @@
                                 <input id="pemberiperintah" type="text" name="pemberiperintah"
                                     class="form-control @error('pemberiperintah') is-invalid @enderror"
                                     value="{{ $lembur->pemberiperintah ?? '' }}" maxlength="255" readonly>
-                                @error('pemberiperintah')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                              
                                 <div class="form-text">Pemberi perintah tidak dapat diubah</div>
                             </div>
                             <div class="col-12 col-xl-2 d-flex align-items-center pt-xl-4">
@@ -172,9 +168,7 @@
                                             class="form-control employee-name @error('namakaryawan.'.$index) is-invalid @enderror"
                                             value="{{ $names[$index] ?? '' }}" placeholder="Cari nama karyawan"
                                             autocomplete="off" required>
-                                            @error('namakaryawan.'.$index)
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                           
                                         </div>
                                         <div class="col-6 col-md-3 col-xl-2">
                                             <label for="departement-{{ $index }}" class="form-label">Departemen</label>
@@ -193,9 +187,7 @@
                                             <input id="npk-{{ $index }}" type="text" name="npk[]"
                                                 class="form-control employee-npk lembur-readonly @error('npk.'.$index) is-invalid @enderror"
                                                 value="{{ $npks[$index] ?? '' }}" placeholder="Otomatis dari nama" readonly>
-                                            @error('npk.'.$index)
-                                                <div class="invalid-feedback d-block">{{ $message }}</div>
-                                            @enderror
+                                          
                                         </div>
                                         <div class="col-6 col-md-3 col-xl-2">
                                             <label for="mulai-{{ $index }}" class="form-label">
@@ -204,9 +196,7 @@
                                             <input id="mulai-{{ $index }}" type="datetime-local" name="mulai[]"
                                                 class="form-control employee-start @error('mulai.'.$index) is-invalid @enderror"
                                                 value="{{ $toInput($starts[$index] ?? null) }}" required>
-                                            @error('mulai.'.$index)
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                            
                                         </div>
                                         <div class="col-6 col-md-3 col-xl-2">
                                             <label for="berakhir-{{ $index }}" class="form-label">
@@ -215,18 +205,14 @@
                                             <input id="berakhir-{{ $index }}" type="datetime-local" name="berakhir[]"
                                                 class="form-control employee-end @error('berakhir.'.$index) is-invalid @enderror"
                                                 value="{{ $toInput($ends[$index] ?? null) }}" required>
-                                            @error('berakhir.'.$index)
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                           
                                         </div>
                                         <div class="col-6 col-md-3 col-xl-2">
                                             <label for="istirahat-{{ $index }}" class="form-label">Istirahat (menit)</label>
                                             <input id="istirahat-{{ $index }}" type="number" name="istirahat[]"
                                                 class="form-control employee-break @error('istirahat.'.$index) is-invalid @enderror"
                                                 min="0" max="1440" step="5" value="{{ $rests[$index] ?? 0 }}">
-                                            @error('istirahat.'.$index)
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                           
                                         </div>
                                         <div class="col-6 col-md-3 col-xl-2">
                                             <span class="form-label">Total Jam</span>
