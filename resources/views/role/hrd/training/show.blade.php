@@ -16,13 +16,13 @@
 
     <style>
         .training-detail {
-            --td-accent: #696cff;
-            --td-accent-soft: #eef0ff;
-            --td-border: #eceef2;
-            --td-text: #32334a;
-            --td-muted: #7c8190;
-            --td-success: #28a745;
-            --td-danger: #e5484d;
+            --td-accent: var(--bs-primary);
+            --td-accent-soft: var(--bs-primary-bg-subtle);
+            --td-border: var(--bs-border-color);
+            --td-text: var(--bs-body-color);
+            --td-muted: var(--bs-secondary-color);
+            --td-success: var(--bs-success-text-emphasis);
+            --td-danger: var(--bs-danger-text-emphasis);
         }
 
         .training-detail .bx {
@@ -35,54 +35,24 @@
         .td-hero {
             position: relative;
             overflow: hidden;
-            padding: 20px 24px;
-            border: 1px solid #dfe3e8;
+            padding: 14px 16px;
+            border: 1px solid var(--bs-border-color);
             border-radius: 8px;
-            background: #fff;
-        }
-
-        .td-hero::after {
-            position: absolute;
-            top: -90px;
-            right: -35px;
-            width: 240px;
-            height: 240px;
-            border-radius: 50%;
-            background: rgba(105, 108, 255, .04);
-            content: "";
-            pointer-events: none;
-        }
-
-        .td-breadcrumb {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            margin-bottom: 2px;
-            font-size: 12px;
-            color: var(--td-muted);
-        }
-
-        .td-breadcrumb a {
-            color: #7c8190;
-            text-decoration: none;
-        }
-
-        .td-breadcrumb a:hover {
-            color: var(--td-accent);
+            background: var(--bs-paper-bg);
         }
 
         .td-page-header {
-            margin-bottom: 16px;
+            margin-bottom: 1rem;
         }
 
         .td-page-title {
-            color: #414352;
-            font-size: 22px;
+            color: var(--bs-body-color);
+            font-size: 20px;
         }
 
         .td-hero h4 {
             color: var(--td-text);
-            font-size: clamp(24px, 3.5vw, 32px);
+            font-size: clamp(20px, 2.5vw, 24px);
             line-height: 1.15;
             overflow-wrap: anywhere;
         }
@@ -95,34 +65,34 @@
 
         .td-hero-icon {
             display: inline-flex;
-            width: 54px;
-            height: 54px;
-            flex: 0 0 54px;
-            align-items: center;
-            justify-content: center;
-            border-radius: 14px;
-            background: var(--td-accent);
-            color: #fff;
-            font-size: 25px;
-        }
-
-        .td-section-icon {
-            display: inline-flex;
             width: 42px;
             height: 42px;
             flex: 0 0 42px;
             align-items: center;
             justify-content: center;
+            border-radius: 14px;
+            background: var(--td-accent);
+            color: var(--bs-white);
+            font-size: 20px;
+        }
+
+        .td-section-icon {
+            display: inline-flex;
+            width: 36px;
+            height: 36px;
+            flex: 0 0 36px;
+            align-items: center;
+            justify-content: center;
             border-radius: 10px;
-            background: #f1f1ff;
+            background: var(--bs-primary-bg-subtle);
             color: var(--td-accent);
-            font-size: 21px;
+            font-size: 18px;
         }
 
         .td-chips {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 5px;
             margin-top: 8px;
         }
 
@@ -130,12 +100,12 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 9px;
-            border: 1px solid #e7e8ff;
+            padding: 4px 7px;
+            border: 1px solid var(--bs-primary-border-subtle);
             border-radius: 6px;
-            background: #f8f8ff;
-            color: #565b69;
-            font-size: 12px;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-body-color);
+            font-size: 11px;
             line-height: 1;
         }
 
@@ -147,22 +117,22 @@
         /* ---------- Cards ---------- */
         .td-card {
             overflow: hidden;
-            border: 1px solid #e4e6e8;
+            border: 1px solid var(--bs-border-color);
             border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(50, 50, 93, .04);
+            box-shadow: var(--bs-box-shadow-sm);
             transition: box-shadow .2s ease, transform .2s ease;
         }
 
         .td-stat:hover {
-            box-shadow: 0 8px 24px rgba(50, 50, 93, .09);
+            box-shadow: var(--bs-box-shadow);
             transform: translateY(-2px);
         }
 
         .td-stat-icon {
             display: flex;
-            width: 46px;
-            height: 46px;
-            flex: 0 0 46px;
+            width: 36px;
+            height: 36px;
+            flex: 0 0 36px;
             align-items: center;
             justify-content: center;
             border-radius: 12px;
@@ -171,36 +141,58 @@
         }
 
         .td-stat-icon .bx {
-            font-size: 23px;
+            font-size: 18px;
         }
 
         .td-stat-icon.is-success {
-            background: #e8f7ec;
+            background: var(--bs-success-bg-subtle);
             color: var(--td-success);
         }
 
         .td-stat-icon.is-warn {
-            background: #fff4e0;
-            color: #f59f00;
+            background: var(--bs-warning-bg-subtle);
+            color: var(--bs-warning-text-emphasis);
         }
 
         .td-stat-label {
             color: var(--td-muted);
-            font-size: 12.5px;
+            font-size: 11px;
         }
 
         .td-stat-value {
             color: var(--td-text);
-            font-size: 24px;
+            font-size: 19px;
             font-weight: 700;
             line-height: 1.2;
         }
 
         /* ---------- Toolbar ---------- */
         .td-card .card-header {
-            padding: 18px 20px;
+            padding: 12px 14px;
             border-bottom: 1px solid var(--td-border);
-            background: #fff;
+            background: var(--bs-paper-bg);
+        }
+
+        .td-card .card-header h5 {
+            font-size: 14px;
+        }
+
+        .td-card .card-header .small {
+            font-size: 11px;
+        }
+
+        .td-stat .card-body {
+            gap: .5rem !important;
+            padding: .65rem !important;
+        }
+
+        .training-detail .td-hero,
+        .training-detail .row.g-3.mb-4 {
+            margin-bottom: 1rem !important;
+        }
+
+        .training-detail .btn {
+            font-size: 12px;
         }
 
         .td-search {
@@ -213,8 +205,8 @@
             left: 12px;
             top: 50%;
             transform: translateY(-50%);
-            font-size: 18px;
-            color: #a1a6b5;
+            font-size: 16px;
+            color: var(--bs-secondary-color);
             pointer-events: none;
         }
 
@@ -222,11 +214,13 @@
             padding-left: 38px;
             border-radius: 6px;
             border-color: var(--td-border);
+            min-height: 32px;
+            font-size: 12px;
         }
 
         .td-search input:focus {
             border-color: var(--td-accent);
-            box-shadow: 0 0 0 .2rem rgba(105, 108, 255, .12);
+            box-shadow: 0 0 0 var(--bs-focus-ring-width) var(--bs-primary-bg-subtle);
         }
 
         /* ---------- Table ---------- */
@@ -235,11 +229,11 @@
         }
 
         .td-table thead th {
-            padding: 12px 16px;
+            padding: 8px 10px;
             border-bottom: 1px solid var(--td-border);
-            background: #f8f8fb;
-            color: #8b91a0;
-            font-size: 10.5px;
+            background: var(--bs-body-bg);
+            color: var(--bs-secondary-color);
+            font-size: 10px;
             font-weight: 700;
             letter-spacing: .55px;
             text-transform: uppercase;
@@ -248,11 +242,17 @@
 
         .td-table tbody td,
         .td-table tfoot td {
-            padding: 14px 16px;
-            border-bottom-color: #f0f1f4;
-            color: #565b69;
-            font-size: 13px;
+            padding: 8px 10px;
+            border-bottom-color: var(--bs-border-color);
+            color: var(--bs-body-color);
+            font-size: 11px;
+            line-height: 1.35;
             vertical-align: middle;
+        }
+
+        .td-table tbody td:not([colspan]),
+        .td-table tfoot td {
+            white-space: nowrap;
         }
 
         .td-table tbody tr {
@@ -260,28 +260,14 @@
         }
 
         .td-table tbody tr:hover {
-            background: #fafaff;
+            background: var(--bs-tertiary-bg);
         }
 
         .td-table tfoot td {
             border-top: 1px solid var(--td-border);
             border-bottom: 0;
-            background: #f8f8fb;
+            background: var(--bs-body-bg);
             font-weight: 600;
-        }
-
-        .td-avatar {
-            display: inline-flex;
-            width: 36px;
-            height: 36px;
-            flex: 0 0 36px;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: var(--td-accent-soft);
-            color: var(--td-accent);
-            font-size: 12px;
-            font-weight: 700;
         }
 
         .td-name {
@@ -296,16 +282,16 @@
 
         .td-npk {
             color: var(--td-muted);
-            font-size: 12px;
+            font-size: 11px;
         }
 
         .td-dept {
             display: inline-block;
-            padding: 4px 10px;
+            padding: 2px 7px;
             border-radius: 6px;
-            background: #f3f4f7;
-            color: #565b69;
-            font-size: 12px;
+            background: var(--bs-secondary-bg-subtle);
+            color: var(--bs-secondary-text-emphasis);
+            font-size: 10px;
             font-weight: 500;
         }
 
@@ -320,70 +306,70 @@
             margin-left: 6px;
             padding: 2px 7px;
             border-radius: 6px;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 700;
         }
 
-        .td-delta.is-up { background: #e8f7ec; color: var(--td-success); }
-        .td-delta.is-down { background: #fdeaea; color: var(--td-danger); }
-        .td-delta.is-flat { background: #f3f4f7; color: var(--td-muted); }
+        .td-delta.is-up { background: var(--bs-success-bg-subtle); color: var(--td-success); }
+        .td-delta.is-down { background: var(--bs-danger-bg-subtle); color: var(--td-danger); }
+        .td-delta.is-flat { background: var(--bs-secondary-bg-subtle); color: var(--bs-secondary-text-emphasis); }
 
         .td-badge {
             display: inline-flex;
             align-items: center;
-            padding: 4px 10px;
+            padding: 3px 7px;
             border-radius: 999px;
-            font-size: 12px;
+            font-size: 10px;
             font-weight: 600;
         }
 
-        .td-badge.is-success { background: #e8f7ec; color: var(--td-success); }
-        .td-badge.is-danger { background: #fdeaea; color: var(--td-danger); }
-        .td-badge.is-neutral { background: #f3f4f7; color: #565b69; }
+        .td-badge.is-success { background: var(--bs-success-bg-subtle); color: var(--td-success); }
+        .td-badge.is-danger { background: var(--bs-danger-bg-subtle); color: var(--td-danger); }
+        .td-badge.is-neutral { background: var(--bs-secondary-bg-subtle); color: var(--bs-secondary-text-emphasis); }
 
         .td-average {
             color: var(--td-accent) !important;
-            font-size: 14px !important;
+            font-size: 12px !important;
             font-weight: 700 !important;
             font-variant-numeric: tabular-nums;
         }
 
         .td-empty {
-            padding: 48px 16px !important;
+            padding: 32px 12px !important;
             text-align: center;
             color: var(--td-muted);
+            font-size: 11px !important;
         }
 
         .td-empty .bx {
             display: block;
             margin-bottom: 8px;
-            font-size: 40px;
-            color: #c9ccd8;
+            font-size: 32px;
+            color: var(--bs-secondary-color);
         }
 
         .td-no-result {
             display: none;
-            padding: 24px 16px;
-            border-top: 1px solid #f0f1f4;
+            padding: 16px 12px;
+            border-top: 1px solid var(--td-border);
             text-align: center;
             color: var(--td-muted);
-            font-size: 13px;
+            font-size: 11px;
         }
 
         .hrd-success-alert {
-            border: 1px solid #c3e6cb;
-            background: #f0faf4;
-            color: #218838;
+            border: 1px solid var(--bs-success-border-subtle);
+            background: var(--bs-success-bg-subtle);
+            color: var(--bs-success-text-emphasis);
         }
 
         @media (max-width: 767.98px) {
-            .td-hero { padding: 18px; }
-            .td-card .card-header { padding: 16px; }
-            .td-page-title { font-size: 20px; }
+            .td-hero { padding: 14px; }
+            .td-card .card-header { padding: 12px; }
             .td-search { width: 100%; }
             .td-search input { min-height: 40px; }
             .td-table tbody td,
-            .td-table tfoot td { padding: 12px; }
+            .td-table tfoot td { padding: 8px 10px; }
         }
 
         @media (max-width: 575.98px) {
@@ -392,13 +378,13 @@
             }
 
             .td-hero-icon {
-                width: 46px;
-                height: 46px;
-                flex-basis: 46px;
-                font-size: 22px;
+                width: 38px;
+                height: 38px;
+                flex-basis: 38px;
+                font-size: 18px;
             }
 
-            .td-hero h4 { font-size: 23px; }
+            .td-hero h4 { font-size: 20px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -423,18 +409,21 @@
 
         <div class="td-page-header d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div>
-                <nav class="td-breadcrumb" aria-label="Breadcrumb">
-                    <span>HRD</span>
-                    <i class="bx bx-chevron-right" aria-hidden="true"></i>
-                    <a href="{{ route('training.index') }}">Training</a>
-                </nav>
-                <h4 class="td-page-title fw-bold mb-0">Detail Training</h4>
+                <h4 class="td-page-title fw-bold mb-0">
+                    <i class="bx bx-detail me-2 text-primary" aria-hidden="true"></i>Detail Training
+                </h4>
+                <p class="text-muted mb-0">Informasi lengkap program pelatihan dan pesertanya.</p>
             </div>
             <a href="{{ route('training.index') }}" class="btn btn-outline-secondary btn-sm">
                 <i class="bx bx-arrow-back me-1" aria-hidden="true"></i>
                 Kembali
             </a>
         </div>
+
+        @include('role.hrd.partials.employee-navigation', [
+            'activeSection' => 'training',
+            'activeEmployeeType' => null,
+        ])
 
         {{-- Ringkasan training --}}
         <section class="td-hero d-flex align-items-center gap-3 mb-4" aria-label="Ringkasan training">
@@ -519,7 +508,7 @@
                                 @if ($avgGain === null)
                                     —
                                 @else
-                                    <span class="td-delta {{ $deltaClass($avgGain) }}" style="margin-left:0; font-size:18px; padding:2px 10px">
+                                    <span class="td-delta {{ $deltaClass($avgGain) }}" style="margin-left:0; font-size:14px; padding:2px 8px">
                                         {{ $formatDelta($avgGain) }}
                                     </span>
                                 @endif
@@ -561,6 +550,7 @@
                     <caption class="visually-hidden">Daftar peserta dan hasil training</caption>
                     <thead>
                         <tr>
+                            <th scope="col">#</th>
                             <th scope="col">Karyawan</th>
                             <th scope="col">Departemen</th>
                             <th scope="col">Pre-test</th>
@@ -571,14 +561,8 @@
                     <tbody>
                         @forelse ($training->participants as $participant)
                             @php
-                                $nama = $participant->karyawanstaff->nama;
-                                $initials = \Illuminate\Support\Str::upper(
-                                    collect(preg_split('/\s+/', trim($nama)))
-                                        ->filter()
-                                        ->take(2)
-                                        ->map(fn($w) => mb_substr($w, 0, 1))
-                                        ->join(''),
-                                );
+                                $employee = $participant->karyawanstaff ?? $participant->karyawan;
+                                $isStaff = $participant->karyawanstaff_id !== null;
                                 $pre = $participant->nilai_pre_test;
                                 $post = $participant->nilai_post_test;
                                 $gain = is_numeric($pre) && is_numeric($post) ? (float) $post - (float) $pre : null;
@@ -595,19 +579,19 @@
                                 }
                             @endphp
                             <tr>
+                                <td>{{ $loop->iteration }}</td>
                                 <td>
-                                    <div class="d-flex align-items-center gap-3">
-                                        <span class="td-avatar" aria-hidden="true">{{ $initials }}</span>
-                                        <div>
-                                            <a href="{{ route('staff.show', $participant->karyawanstaff_id) }}"
-                                                class="td-name">{{ $nama }}</a>
-                                            <div class="td-npk">NPK {{ $participant->karyawanstaff->npk ?: '—' }}</div>
+                                    <div>
+                                        <a href="{{ $isStaff ? route('staff.show', $employee->id) : route('karyawan.show', $employee->id) }}"
+                                            class="td-name">{{ $employee->nama }}</a>
+                                        <div class="td-npk">
+                                            {{ $isStaff ? 'Staff' : 'Non Staff' }} · NPK {{ $employee->npk ?: '—' }}
                                         </div>
                                     </div>
                                 </td>
                                 <td>
-                                    @if ($participant->karyawanstaff->departement)
-                                        <span class="td-dept">{{ $participant->karyawanstaff->departement }}</span>
+                                    @if ($employee->departement)
+                                        <span class="td-dept">{{ $employee->departement }}</span>
                                     @else
                                         <span class="text-muted">—</span>
                                     @endif
@@ -629,7 +613,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="td-empty">
+                                <td colspan="6" class="td-empty">
                                     <i class="bx bx-user-x" aria-hidden="true"></i>
                                     Belum ada peserta untuk training ini.
                                 </td>
@@ -639,7 +623,7 @@
                     @if ($training->participants->isNotEmpty())
                         <tfoot>
                             <tr>
-                                <td colspan="2">Rata-rata Nilai</td>
+                                <td colspan="3">Rata-rata Nilai</td>
                                 <td class="td-average">
                                     {{ $preTestAverage === null ? '—' : \App\Models\TrainingParticipant::formatScore((string) $preTestAverage) }}
                                 </td>

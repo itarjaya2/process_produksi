@@ -5,51 +5,46 @@
 @section('main-content')
     <style>
         .asset-card {
-            border: 1px solid #e4e6e8;
+            border: 1px solid var(--bs-border-color);
             border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(50, 50, 93, .04);
-        }
-
-        .asset-page-heading {
-            color: #697a8d;
-            font-size: 12px;
+            box-shadow: var(--bs-box-shadow-sm);
         }
 
         .asset-toolbar {
-            padding: 18px 20px;
-            background: #fff;
+            padding: 12px 14px;
+            background: var(--bs-paper-bg);
         }
 
         .asset-toolbar-icon {
             display: inline-flex;
-            width: 42px;
-            height: 42px;
-            flex: 0 0 42px;
+            width: 36px;
+            height: 36px;
+            flex: 0 0 36px;
             align-items: center;
             justify-content: center;
             border-radius: 10px;
-            background: #f1f1ff;
-            color: #696cff;
-            font-size: 21px;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            font-size: 18px;
         }
 
         .asset-toolbar-title {
-            color: #434455;
-            font-size: 16px;
+            color: var(--bs-body-color);
+            font-size: 14px;
             font-weight: 700;
-            line-height: 1.25;
+            line-height: 1.3;
         }
 
         .asset-count {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 4px 8px;
-            border: 1px solid #e7e8ff;
+            padding: 2px 7px;
+            border: 1px solid var(--bs-primary-border-subtle);
             border-radius: 5px;
-            background: #f1f1ff;
-            color: #696cff;
-            font-size: 11px;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            font-size: 10px;
             font-weight: 600;
             white-space: nowrap;
         }
@@ -60,21 +55,21 @@
 
         .asset-toolbar .form-control:focus,
         .asset-form .form-control:focus {
-            border-color: #696cff;
-            box-shadow: 0 0 0 .2rem rgba(105, 108, 255, .12);
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 var(--bs-focus-ring-width) var(--bs-primary-bg-subtle);
         }
 
         .asset-table > thead > tr > th {
             position: sticky;
             top: 0;
             z-index: 1;
-            padding: 12px 16px;
-            border-bottom: 1px solid #e9eaee;
-            background: #f8f8fb;
-            color: #a1acb8;
-            font-size: 11px;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--bs-border-color);
+            background: var(--bs-body-bg);
+            color: var(--bs-secondary-color);
+            font-size: 10px;
             font-weight: 700;
-            letter-spacing: .65px;
+            letter-spacing: .5px;
             text-transform: uppercase;
             white-space: nowrap;
             vertical-align: middle;
@@ -86,11 +81,16 @@
         }
 
         .asset-table > tbody > tr > td {
-            padding: 14px 16px;
-            border-bottom: 1px solid #f2f3f5;
-            color: #5d5f6e;
-            font-size: 13px;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--bs-border-color);
+            color: var(--bs-body-color);
+            font-size: 11px;
+            line-height: 1.35;
             vertical-align: middle;
+        }
+
+        .asset-table > tbody > tr > td:not([colspan]) {
+            white-space: nowrap;
         }
 
         .asset-table > tbody > tr {
@@ -98,7 +98,7 @@
         }
 
         .asset-table > tbody > tr:hover {
-            background: #f8f8fc;
+            background: var(--bs-tertiary-bg);
         }
 
         .asset-table > tbody > tr:last-child > td {
@@ -107,8 +107,8 @@
 
         .asset-action-btn {
             display: inline-flex;
-            width: 36px;
-            height: 36px;
+            width: 32px;
+            height: 32px;
             align-items: center;
             justify-content: center;
             padding: 0;
@@ -116,38 +116,69 @@
 
         .asset-code {
             display: inline-block;
-            padding: 4px 9px;
-            border: 1px solid #e7e8ff;
+            padding: 2px 7px;
+            border: 1px solid var(--bs-primary-border-subtle);
             border-radius: 6px;
-            background: #f8f8ff;
-            color: #565b69;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-body-color);
             font-family: monospace;
+            font-size: 10px;
+        }
+
+        .asset-page-header {
+            margin-bottom: 1rem !important;
+        }
+
+        .asset-page-header h4 {
+            font-size: 20px;
+            line-height: 1.3;
+        }
+
+        .asset-page-header p {
             font-size: 12px;
+        }
+
+        .asset-page-header > .btn {
+            font-size: 12px;
+        }
+
+        .asset-toolbar small.text-muted {
+            font-size: 11px;
+        }
+
+        .asset-toolbar .form-control,
+        .asset-toolbar .btn {
+            font-size: 12px;
+            min-height: 32px;
+        }
+
+        .hrd-asset-page .pagination .page-link {
+            font-size: 11px;
         }
 
         .asset-empty-icon {
             display: inline-flex;
-            width: 52px;
-            height: 52px;
+            width: 42px;
+            height: 42px;
             align-items: center;
             justify-content: center;
-            margin-bottom: 12px;
+            margin-bottom: 8px;
             border-radius: 14px;
-            background: #f1f1ff;
-            color: #696cff;
-            font-size: 25px;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            font-size: 21px;
         }
 
         .hrd-success-alert {
-            border: 1px solid #c3e6cb;
-            background: #f0faf4;
-            color: #218838;
+            border: 1px solid var(--bs-success-border-subtle);
+            background: var(--bs-success-bg-subtle);
+            color: var(--bs-success-text-emphasis);
         }
 
         .hrd-error-alert {
-            border: 1px solid #f1c1c5;
-            background: #fff5f5;
-            color: #a9323e;
+            border: 1px solid var(--bs-danger-border-subtle);
+            background: var(--bs-danger-bg-subtle);
+            color: var(--bs-danger-text-emphasis);
         }
 
         @media (max-width: 575.98px) {
@@ -173,17 +204,23 @@
         }
     </style>
 
-    <div class="container-xxl flex-grow-1 container-p-y">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div class="container-xxl flex-grow-1 container-p-y hrd-asset-page">
+        <div class="asset-page-header d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
             <div>
-                <div class="asset-page-heading mb-1">HRD <span class="mx-1">/</span> Asset</div>
-                <h4 class="fw-bold mb-1">Manajemen Asset</h4>
+                <h4 class="fw-bold mb-1">
+                    <i class="bx bx-package me-2 text-primary" aria-hidden="true"></i>Manajemen Asset
+                </h4>
                 <p class="text-muted mb-0">Kelola nama dan kode asset.</p>
             </div>
             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#assetModal">
                 <i class="bx bx-plus me-1" aria-hidden="true"></i>Tambah Asset
             </button>
         </div>
+
+        @include('role.hrd.partials.employee-navigation', [
+            'activeSection' => 'assets',
+            'activeEmployeeType' => null,
+        ])
 
         @if (session('success'))
             <div class="alert hrd-success-alert alert-dismissible d-flex align-items-center gap-2" role="status" aria-live="polite">
@@ -275,7 +312,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="py-5 text-center">
+                                <td colspan="4" class="py-4 text-center">
                                     <span class="asset-empty-icon" aria-hidden="true"><i class="bx bx-package"></i></span>
                                     <h6 class="fw-semibold mb-1">
                                         {{ request()->filled('search') ? 'Asset tidak ditemukan' : 'Belum ada data asset' }}

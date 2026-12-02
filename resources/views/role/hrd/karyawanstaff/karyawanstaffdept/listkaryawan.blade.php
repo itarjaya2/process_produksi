@@ -10,56 +10,83 @@
     <style>
         /* ── Filter label ── */
         .filter-label {
-            font-size: 10px;
+            font-size: 9px;
             font-weight: 700;
-            letter-spacing: .7px;
+            letter-spacing: .55px;
             text-transform: uppercase;
-            color: #a1acb8;
-            margin-bottom: 5px;
+            color: var(--bs-secondary-color);
+            margin-bottom: 4px;
             display: block;
         }
 
         .staff-summary-card {
-            border: 1px solid #e8e9ed;
-            box-shadow: 0 2px 8px rgba(50, 50, 93, .04);
+            border: 1px solid var(--bs-border-color);
+            box-shadow: var(--bs-box-shadow-sm);
         }
 
         .staff-summary-icon {
-            width: 42px;
-            height: 42px;
-            font-size: 21px;
+            width: 36px;
+            height: 36px;
+            font-size: 18px;
         }
 
         .staff-summary-icon.staff-summary-total {
-            background: #f1f1ff;
-            color: #696cff;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
         }
 
         .staff-summary-active .staff-summary-icon {
-            background: #edf7ef;
-            color: #347a45;
+            background: var(--bs-success-bg-subtle);
+            color: var(--bs-success-text-emphasis);
         }
 
         .staff-summary-icon.staff-summary-onboarding {
-            background: #f1f1ff;
-            color: #595bd4;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
         }
 
         .staff-summary-icon.staff-summary-offboarding {
-            background: #fff5eb;
-            color: #a85d16;
+            background: var(--bs-warning-bg-subtle);
+            color: var(--bs-warning-text-emphasis);
         }
 
         .staff-summary-icon.staff-summary-inactive {
-            background: #f1f2f4;
-            color: #596273;
+            background: var(--bs-secondary-bg-subtle);
+            color: var(--bs-secondary-text-emphasis);
         }
 
         .staff-summary-value {
-            color: #434455;
-            font-size: 22px;
+            color: var(--bs-body-color);
+            font-size: 19px;
             font-weight: 600;
             line-height: 1.2;
+        }
+
+        .hrd-employee-list-page .staff-summary-card .card-body {
+            gap: .5rem !important;
+            padding: .65rem !important;
+        }
+
+        .hrd-employee-list-page .staff-summary-card .small {
+            font-size: 11px;
+        }
+
+        .employee-list-page-header h4 {
+            font-size: 20px;
+            line-height: 1.3;
+        }
+
+        .employee-list-page-header p {
+            font-size: 12px;
+        }
+
+        .hrd-employee-list-page .card-header .form-control,
+        .hrd-employee-list-page .card-header .form-select {
+            font-size: 12px;
+        }
+
+        .hrd-employee-list-page .card-header .btn {
+            font-size: 11px;
         }
 
         /* ── Active filter chips ── */
@@ -67,12 +94,12 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            background: #f1f1ff;
-            color: #595bd4;
-            border: 1px solid #e7e8ff;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            border: 1px solid var(--bs-primary-border-subtle);
             border-radius: 20px;
-            padding: 3px 12px;
-            font-size: 12px;
+            padding: 2px 9px;
+            font-size: 11px;
             font-weight: 600;
             text-decoration: none;
         }
@@ -80,54 +107,67 @@
 
         /* ── Table ── */
         .table>thead>tr>th {
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 700;
-            letter-spacing: .65px;
+            letter-spacing: .5px;
             text-transform: uppercase;
-            color: #a1acb8;
+            color: var(--bs-secondary-color);
             white-space: nowrap;
-            padding: 12px 14px;
-            border-bottom: 1px solid #e9eaee;
-            background-color: #f8f8fb;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--bs-border-color);
+            background-color: var(--bs-body-bg);
             vertical-align: middle;
         }
 
         .table>tbody>tr>td {
-            font-size: 13px;
-            padding: 11px 14px;
+            font-size: 11px;
+            line-height: 1.35;
+            padding: 8px 10px;
             vertical-align: middle;
-            border-bottom: 1px solid #f2f3f5;
-            color: #5d5f6e;
+            border-bottom: 1px solid var(--bs-border-color);
+            color: var(--bs-body-color);
+        }
+
+        .table>tbody>tr>td:not([colspan]) {
+            white-space: nowrap;
+        }
+
+        .hrd-employee-list-page .pagination .page-link {
+            font-size: 11px;
         }
 
         .table>tbody>tr:last-child>td {
             border-bottom: none;
         }
 
+        .staff-row-clickable {
+            cursor: pointer;
+        }
+
         .table>tbody>tr:hover {
-            background-color: #f8f8fc;
+            background-color: var(--bs-body-bg);
         }
 
         th.sticky {
             position: sticky;
             left: 0;
-            background-color: #f8f8fb;
+            background-color: var(--bs-body-bg);
             z-index: 1;
         }
 
         td.sticky {
             position: sticky;
             left: 0;
-            background-color: #fff;
+            background-color: var(--bs-paper-bg);
             z-index: 1;
         }
 
         .badge-npk {
-            background: #f5f2ff;
-            color: #6555a5;
-            font-size: 11px;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            font-size: 10px;
             font-weight: 600;
-            padding: 3px 9px;
+            padding: 2px 7px;
             border-radius: 5px;
             display: inline-block;
             letter-spacing: .2px;
@@ -136,10 +176,10 @@
         .status-pill {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             border-radius: 5px;
-            padding: 4px 9px;
-            font-size: 12px;
+            padding: 3px 7px;
+            font-size: 11px;
             font-weight: 600;
             line-height: 1.2;
             white-space: nowrap;
@@ -153,40 +193,23 @@
             display: inline-block;
         }
 
-        .status-aktif {
-            background: #edf7ef;
-            color: #347a45;
-        }
-
-        .status-aktif .status-dot {
-            background: #4f8a5b;
-        }
-
         .status-onboarding {
-            background: #f1f1ff;
-            color: #595bd4;
-        }
-
-        .status-onboarding .status-dot {
-            background: #696cff;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
         }
 
         .status-offboarding {
-            background: #fff5eb;
-            color: #a85d16;
-        }
-
-        .status-offboarding .status-dot {
-            background: #c47a32;
+            background: var(--bs-warning-bg-subtle);
+            color: var(--bs-warning-text-emphasis);
         }
 
         .status-nonaktif {
-            background: #f1f2f4;
-            color: #596273;
+            background: var(--bs-secondary-bg-subtle);
+            color: var(--bs-secondary-text-emphasis);
         }
 
-        .status-nonaktif .status-dot {
-            background: #8993a2;
+        .status-dot {
+            background: currentColor;
         }
 
         .table-action {
@@ -200,7 +223,7 @@
 
         /* ── Th sort link ── */
         .th-sort {
-            color: #a1acb8;
+            color: var(--bs-secondary-color);
             text-decoration: none;
             display: inline-flex;
             align-items: center;
@@ -208,23 +231,23 @@
         }
 
         .th-sort:hover {
-            color: #696cff;
+            color: var(--bs-primary);
         }
 
         .staff-flash-success {
-            border: 1px solid #d8eadb;
-            background: #f3f9f4;
-            color: #347a45;
+            border: 1px solid var(--bs-success-border-subtle);
+            background: var(--bs-success-bg-subtle);
+            color: var(--bs-success-text-emphasis);
         }
 
         .staff-flash-error {
-            border: 1px solid #f1d5d7;
-            background: #fff7f7;
-            color: #a9444d;
+            border: 1px solid var(--bs-danger-border-subtle);
+            background: var(--bs-danger-bg-subtle);
+            color: var(--bs-danger-text-emphasis);
         }
     </style>
 
-    <div class="container-xxl flex-grow-1 container-p-y">
+    <div class="container-xxl flex-grow-1 container-p-y hrd-employee-list-page">
         @if (session('success'))
             <div class="alert staff-flash-success d-flex align-items-center gap-2" role="status" aria-live="polite">
                 <i class="bx bx-check-circle" aria-hidden="true"></i>
@@ -241,16 +264,28 @@
         @endif
 
         {{-- ── Page Header ── --}}
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+        <div class="employee-list-page-header d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
             <div>
-                <h4 class="fw-bold mb-1">Daftar Karyawan Staff</h4>
-                <small class="text-muted">HRD &nbsp;/&nbsp; Staff &amp; Department</small>
+                <h4 class="fw-bold mb-1">
+                    <i class="bx bx-group me-2 text-primary" aria-hidden="true"></i>Daftar Karyawan Staff
+                </h4>
+                <p class="text-muted mb-0">Kelola data karyawan staff dan informasi departemennya.</p>
             </div>
-            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
-                <span class="material-symbols-outlined align-middle me-1" style="font-size:18px">person_add</span>
-                Tambah Karyawan
-            </button>
+            <div class="d-flex gap-2">
+                <a href="{{ route('staff.export', request()->query()) }}" class="btn btn-outline-success">
+                    <i class="bx bx-download me-1" aria-hidden="true"></i>Export
+                </a>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
+                    <span class="material-symbols-outlined align-middle me-1" style="font-size:18px" aria-hidden="true">person_add</span>
+                    Tambah Karyawan
+                </button>
+            </div>
         </div>
+
+        @include('role.hrd.partials.employee-navigation', [
+            'activeSection' => 'employees',
+            'activeEmployeeType' => 'staff',
+        ])
 
         {{-- ── Ringkasan karyawan ── --}}
         <div class="row g-3 mb-4">
@@ -365,16 +400,16 @@
 
             {{-- Filter Bar --}}
             <div class="card-header py-3 border-bottom">
-                <form action="{{ route('staff.all') }}" method="GET" id="staffFilterForm">
+                <form action="{{ route('staff.index') }}" method="GET" id="staffFilterForm">
                     <div class="row g-2 align-items-end">
-                        <div class="col-md-5">
+                        <div class="col-md-4">
                             <label class="filter-label">Cari Karyawan</label>
                             <div class="input-group input-group-sm">
                                 <input type="text" name="search" value="{{ request('search') }}" class="form-control"
                                     placeholder="Nama / NPK / Jabatan...">
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="filter-label">Departement</label>
                             <select name="departement" class="form-select form-select-sm" onchange="this.form.submit()">
                                 <option value="">Semua Departement</option>
@@ -396,9 +431,27 @@
                                     Aktif</option>
                             </select>
                         </div>
+                        <div class="col-md-2">
+                            <label class="filter-label">Sisa Kontrak</label>
+                            <select name="contract_filter" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <option value="">Semua</option>
+                                <option value="ending_soon" @selected(request('contract_filter') === 'ending_soon')>
+                                    Kurang dari 30 hari
+                                </option>
+                                <option value="expired" @selected(request('contract_filter') === 'expired')>
+                                    Kontrak Berakhir
+                                </option>
+                                <option value="remaining_asc" @selected(request('contract_filter') === 'remaining_asc')>
+                                    Paling sedikit
+                                </option>
+                                <option value="remaining_desc" @selected(request('contract_filter') === 'remaining_desc')>
+                                    Paling banyak
+                                </option>
+                            </select>
+                        </div>
                         <input type="hidden" name="sort_by" value="{{ request('sort_by') }}">
                         <div class="col-md-2 d-flex align-items-end">
-                            <a href="/staff" class="btn btn-outline-secondary btn-sm px-3 w-100">
+                            <a href="{{ route('staff.index') }}" class="btn btn-outline-secondary btn-sm px-3 w-100">
                                 <span class="material-symbols-outlined align-middle"
                                     style="font-size:15px">restart_alt</span>
                                 Reset
@@ -420,11 +473,13 @@
                                         <a class="th-sort dropdown-toggle" href="#" data-bs-toggle="dropdown">NAMA</a>
                                         <ul class="dropdown-menu dropdown-menu-sm shadow-sm border-0">
                                             <li>
-                                                <form action="" method="GET">
+                                                <form action="{{ route('staff.index') }}" method="GET">
                                                     <input type="hidden" name="departement"
                                                         value="{{ request('departement') }}">
                                                     <input type="hidden" name="status"
                                                         value="{{ request('status') }}">
+                                                    <input type="hidden" name="contract_filter"
+                                                        value="{{ request('contract_filter') }}">
                                                     <input type="hidden" name="sort_by" value="ascnama">
                                                     <button class="dropdown-item small">
                                                         <span class="material-symbols-outlined align-middle"
@@ -433,11 +488,13 @@
                                                 </form>
                                             </li>
                                             <li>
-                                                <form action="" method="GET">
+                                                <form action="{{ route('staff.index') }}" method="GET">
                                                     <input type="hidden" name="departement"
                                                         value="{{ request('departement') }}">
                                                     <input type="hidden" name="status"
                                                         value="{{ request('status') }}">
+                                                    <input type="hidden" name="contract_filter"
+                                                        value="{{ request('contract_filter') }}">
                                                     <input type="hidden" name="sort_by" value="descnama">
                                                     <button class="dropdown-item small">
                                                         <span class="material-symbols-outlined align-middle"
@@ -448,7 +505,7 @@
                                             <li>
                                                 <hr class="dropdown-divider my-1">
                                             </li>
-                                            <li><a href="/staff" class="dropdown-item small text-muted">
+                                            <li><a href="{{ route('staff.index') }}" class="dropdown-item small text-muted">
                                                     <span class="material-symbols-outlined align-middle"
                                                         style="font-size:14px">clear_all</span> Clear
                                                 </a></li>
@@ -460,17 +517,19 @@
                                         <a class="th-sort dropdown-toggle" href="#"
                                             data-bs-toggle="dropdown">DEPARTEMENT</a>
                                         <ul class="dropdown-menu shadow-sm border-0">
-                                            <li><a href="/staff" class="dropdown-item small">Semua Dept</a></li>
+                                            <li><a href="{{ route('staff.index') }}" class="dropdown-item small">Semua Dept</a></li>
                                             <li>
                                                 <hr class="dropdown-divider my-1">
                                             </li>
                                             @foreach ($departements as $dept)
                                                 <li>
-                                                    <form action="" method="GET">
+                                                    <form action="{{ route('staff.index') }}" method="GET">
                                                         <input type="hidden" name="sort_by"
                                                             value="{{ request('sort_by') }}">
                                                         <input type="hidden" name="status"
                                                             value="{{ request('status') }}">
+                                                        <input type="hidden" name="contract_filter"
+                                                            value="{{ request('contract_filter') }}">
                                                         <input type="hidden" name="departement"
                                                             value="{{ $dept }}">
                                                         <button type="submit"
@@ -485,15 +544,16 @@
                                 <th>NPK</th>
                                 <th>
                                     <div class="dropdown d-inline-block">
-                                        <a class="th-sort dropdown-toggle" href="#" data-bs-toggle="dropdown">TGL
-                                            MASUK</a>
+                                        <a class="th-sort dropdown-toggle" href="#"                                         data-bs-toggle="dropdown">MASA KONTRAK</a>
                                         <ul class="dropdown-menu shadow-sm border-0">
                                             <li>
-                                                <form action="" method="GET">
+                                                <form action="{{ route('staff.index') }}" method="GET">
                                                     <input type="hidden" name="departement"
                                                         value="{{ request('departement') }}">
                                                     <input type="hidden" name="status"
                                                         value="{{ request('status') }}">
+                                                    <input type="hidden" name="contract_filter"
+                                                        value="{{ request('contract_filter') }}">
                                                     <input type="hidden" name="sort_by" value="asc">
                                                     <button class="dropdown-item small">
                                                         <span class="material-symbols-outlined align-middle"
@@ -502,11 +562,13 @@
                                                 </form>
                                             </li>
                                             <li>
-                                                <form action="" method="GET">
+                                                <form action="{{ route('staff.index') }}" method="GET">
                                                     <input type="hidden" name="departement"
                                                         value="{{ request('departement') }}">
                                                     <input type="hidden" name="status"
                                                         value="{{ request('status') }}">
+                                                    <input type="hidden" name="contract_filter"
+                                                        value="{{ request('contract_filter') }}">
                                                     <input type="hidden" name="sort_by" value="desc">
                                                     <button class="dropdown-item small">
                                                         <span class="material-symbols-outlined align-middle"
@@ -517,13 +579,14 @@
                                             <li>
                                                 <hr class="dropdown-divider my-1">
                                             </li>
-                                            <li><a href="/staff" class="dropdown-item small text-muted">
+                                            <li><a href="{{ route('staff.index') }}" class="dropdown-item small text-muted">
                                                     <span class="material-symbols-outlined align-middle"
                                                         style="font-size:14px">clear_all</span> Clear
                                                 </a></li>
                                         </ul>
                                     </div>
                                 </th>
+                                <th>SISA KONTRAK</th>
                                 <th>STATUS</th>
                                 <th>PROGRESS TASK</th>
                                 <th>AKSI</th>
@@ -531,24 +594,52 @@
                         </thead>
                         <tbody id="staffTableBody">
                             @forelse ($karyawanstaffs as $i => $karyawan)
-                                <tr>
-                                    <td class="text-muted" style="font-size:12px">{{ $karyawanstaffs->firstItem() + $i }}
+                                <tr class="staff-row-clickable" data-href="{{ route('staff.show', $karyawan->id) }}">
+                                    <td class="text-muted">{{ $karyawanstaffs->firstItem() + $i }}
                                     </td>
-                                <td style="font-weight: 600; color: #333; min-width: 160px">
-                                    <a href="{{ route('staff.show', $karyawan->id) }}">
+                                    <td style="font-weight: 600; min-width: 160px">
                                         {{ $karyawan->nama }}
-                                    </a>
-                                </td>
+                                    </td>
                                 <td><span>{{ $karyawan->departement }}</span></td>
                                     <td style="min-width:130px">{{ $karyawan->jabatan }}</td>
                                     <td><span class="badge-npk">{{ $karyawan->npk }}</span></td>
-                                    <td style="white-space:nowrap">
-                                        {{ \Carbon\Carbon::parse($karyawan->tmk)->format('d M Y') }}</td>
+                                        @php
+                                            $contractStartDate = $karyawan->tmk
+                                                ? \Carbon\Carbon::parse($karyawan->tmk)
+                                                : null;
+                                            $contractEndDate = $karyawan->kontrak_berakhir
+                                                ? \Carbon\Carbon::parse($karyawan->kontrak_berakhir)->startOfDay()
+                                                : null;
+                                            $contractDaysRemaining = $contractEndDate
+                                                ? today()->diffInDays($contractEndDate, false)
+                                                : null;
+                                        @endphp
+                                        <td style="min-width:170px">
+                                            <div class="small" style="font-size:0.6rem">
+                                                <span class="text-muted">Mulai:</span>
+                                                {{ $contractStartDate?->format('d M Y') ?? '—' }}
+                                            </div>
+                                            <div class="small" style="font-size:0.6rem">
+                                                <span class="text-muted">Berakhir:</span>
+                                                {{ $contractEndDate?->format('d M Y') ?? '—' }}
+                                            </div>
+                                        </td>
+                                        <td style="white-space:nowrap">
+                                            @if ($contractDaysRemaining === null)
+                                                <span class="text-muted small">Tidak ditentukan</span>
+                                            @elseif ($contractDaysRemaining < 0)
+                                                <span class="badge bg-label-danger">Kontrak Berakhir</span>
+                                            @elseif ($contractDaysRemaining == 0)
+                                                <span class="badge bg-label-danger">Berakhir hari ini</span>
+                                            @elseif ($contractDaysRemaining <= 30)
+                                                <span class="badge bg-label-danger">{{ $contractDaysRemaining }} hari</span>
+                                            @else
+                                                <span class="badge bg-label-success">{{ $contractDaysRemaining }} hari</span>
+                                            @endif
+                                        </td>
                                     <td>
                                         @if ($karyawan->status === 'AKTIF')
-                                            <span class="status-pill status-aktif">
-                                                <span class="status-dot"></span> Aktif
-                                            </span>
+                                            <span class="badge bg-label-success">Aktif</span>
                                         @elseif ($karyawan->status === 'ONBOARDING')
                                             <span class="status-pill status-onboarding">
                                                 <span class="status-dot"></span> Onboarding
@@ -653,10 +744,13 @@
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <form method="POST" action="{{ route('staff.store') }}">
+                <form method="POST" action="{{ route('staff.store') }}" enctype="multipart/form-data">
                     @csrf
                     <input type="hidden" name="status" value="ONBOARDING">
                     <div class="modal-body px-4 py-3">
+                        <p class="small text-muted mb-3">
+                            Catatan: Karyawan baru akan masuk ke proses onboarding setelah disimpan.
+                        </p>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">Nama <span class="text-danger">*</span></label>
@@ -685,9 +779,24 @@
                                     placeholder="Posisi / Jabatan">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Tanggal Masuk <span
+                                <label class="form-label fw-semibold">Mulai kontrak <span
                                         class="text-danger">*</span></label>
                                 <input type="date" name="tmk" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Kontrak berakhir</label>
+                                <input type="date" name="kontrak_berakhir" class="form-control">
+
+                            </div>
+                            <div class="col-md-6">
+                                <label for="new-staff-contract" class="form-label fw-semibold">Dokumen kontrak</label>
+                                <input type="file" id="new-staff-contract" name="dokumen_kontrak"
+                                    class="form-control @error('dokumen_kontrak') is-invalid @enderror"
+                                    accept=".pdf,.jpg,.jpeg,.png">
+                                @error('dokumen_kontrak')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <small class="form-text">PDF, JPG, atau PNG. Maksimal 10 MB.</small>
                             </div>
                         </div>
                     </div>
@@ -708,6 +817,14 @@
         $(function() {
             let searchTimer;
             let activeRequest;
+
+            $('#staffTableBody').on('click', 'tr[data-href]', function(event) {
+                if ($(event.target).closest('a, button, input, select, textarea, form, label').length) {
+                    return;
+                }
+
+                window.location.href = this.dataset.href;
+            });
 
             function loadStaff(url) {
                 if (activeRequest) {

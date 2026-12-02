@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Hrd;
 
 use App\Http\Controllers\Controller;
+use App\Models\Departemen;
+use App\Models\Karyawan;
 use App\Models\Karyawanstaff;
 use App\Models\OnboardingTask;
-use App\Models\OnboardingTaskKaryawan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,7 @@ class OnboardingController extends Controller
 
         $onboardingStaffs = Karyawanstaff::query()
             ->where('status', 'ONBOARDING')
+            ->with('onboardingAssignments.onboardingTask')
             ->withCount([
                 'onboardingAssignments as tasks_count',
                 'onboardingAssignments as tasks_completed_count' => fn ($query) => $query->where('status', 'selesai'),
@@ -30,22 +32,37 @@ class OnboardingController extends Controller
             ->orderBy('nama')
             ->get();
 
-        return view('role.hrd.onboarding.index', compact('onboardingTasks', 'onboardingStaffs'));
-    }
-
-    public function show(OnboardingTask $onboardingTask): View
-    {
-        $onboardingTask->load([
-            'assignments' => fn ($query) => $query->with('karyawanstaff')->latest(),
-        ]);
-        $karyawanstaffs = Karyawanstaff::query()
-            ->whereDoesntHave('onboardingAssignments', function ($query) use ($onboardingTask) {
-                $query->where('onboarding_task_id', $onboardingTask->id);
-            })
+        $onboardingKaryawans = Karyawan::query()
+            ->where('status', 'ONBOARDING')
+            ->with('onboardingAssignments.onboardingTask')
+            ->withCount([
+                'onboardingAssignments as tasks_count',
+                'onboardingAssignments as tasks_completed_count' => fn ($query) => $query->where('status', 'selesai'),
+            ])
             ->orderBy('nama')
-            ->get(['id', 'nama', 'npk', 'departement']);
+            ->get();
 
-        return view('role.hrd.onboarding.show', compact('onboardingTask', 'karyawanstaffs'));
+        $onboardingStaffs->each(fn ($employee) => $employee->setAttribute('employee_type', 'staff'));
+        $onboardingKaryawans->each(fn ($employee) => $employee->setAttribute('employee_type', 'nonstaff'));
+        $onboardingStaffs = $onboardingStaffs
+            ->concat($onboardingKaryawans)
+            ->sortBy('nama')
+            ->values();
+
+        $staffDepartments = Departemen::query()
+            ->orderBy('nama_departemen')
+            ->pluck('nama_departemen')
+            ->merge(Karyawan::query()->whereNotNull('departement')->distinct()->pluck('departement'))
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
+        return view('role.hrd.onboarding.index', compact(
+            'onboardingTasks',
+            'onboardingStaffs',
+            'staffDepartments'
+        ));
     }
 
     public function storeTask(Request $request): RedirectResponse
@@ -81,40 +98,6 @@ class OnboardingController extends Controller
         return redirect()->route('onboarding.index')->with('success', $message);
     }
 
-    public function assign(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'onboarding_task_id' => [
-                'required',
-                'integer',
-                Rule::exists('onboarding_tasks', 'id')->where('is_active', true),
-            ],
-            'karyawanstaff_ids' => ['required', 'array', 'min:1'],
-            'karyawanstaff_ids.*' => [
-                'required',
-                'integer',
-                'distinct',
-                Rule::exists('karyawanstaffs', 'id'),
-            ],
-        ]);
-
-        DB::transaction(function () use ($validated): void {
-            foreach ($validated['karyawanstaff_ids'] as $karyawanstaffId) {
-                OnboardingTaskKaryawan::query()->firstOrCreate(
-                    [
-                        'onboarding_task_id' => $validated['onboarding_task_id'],
-                        'karyawanstaff_id' => $karyawanstaffId,
-                    ],
-                    ['status' => 'belum selesai']
-                );
-            }
-        });
-
-        return redirect()
-            ->route('onboarding.tasks.show', $validated['onboarding_task_id'])
-            ->with('success', 'Task berhasil ditugaskan kepada karyawan.');
-    }
-
     public function assignToStaff(Request $request, Karyawanstaff $karyawanstaff): RedirectResponse
     {
         $validated = $request->validate([
@@ -135,17 +118,6 @@ class OnboardingController extends Controller
         return redirect()
             ->route('staff.show', $karyawanstaff->id)
             ->with('success', 'Task onboarding berhasil ditambahkan.');
-    }
-
-    public function updateStatus(Request $request, OnboardingTaskKaryawan $assignment): RedirectResponse
-    {
-        $validated = $request->validate([
-            'status' => ['required', Rule::in(['belum selesai', 'selesai'])],
-        ]);
-
-        $assignment->update($validated);
-
-        return redirect()->back()->with('success', 'Status task onboarding berhasil diperbarui.');
     }
 
     public function updateStaffStatuses(Request $request, Karyawanstaff $karyawanstaff): RedirectResponse
@@ -202,7 +174,88 @@ class OnboardingController extends Controller
             $staff->save();
 
             return redirect()
-                ->route('staff.show', $staff->id)
+                ->route('onboarding.index')
+                ->with('success', 'Onboarding disetujui. Status karyawan sekarang Aktif.');
+        });
+    }
+
+    public function assignToKaryawan(Request $request, Karyawan $karyawan): RedirectResponse
+    {
+        $validated = $request->validate([
+            'onboarding_task_id' => [
+                'required',
+                'integer',
+                Rule::exists('onboarding_tasks', 'id')->where('is_active', true),
+                Rule::unique('onboarding_task_karyawan', 'onboarding_task_id')
+                    ->where('karyawan_id', $karyawan->id),
+            ],
+        ]);
+
+        $karyawan->onboardingAssignments()->create([
+            'onboarding_task_id' => $validated['onboarding_task_id'],
+            'status' => 'belum selesai',
+        ]);
+
+        return redirect()
+            ->route('karyawan.show', $karyawan)
+            ->with('success', 'Task onboarding berhasil ditambahkan.');
+    }
+
+    public function updateKaryawanStatuses(Request $request, Karyawan $karyawan): RedirectResponse
+    {
+        $validated = $request->validate([
+            'statuses' => ['required', 'array', 'min:1'],
+            'statuses.*' => ['required', Rule::in(['belum selesai', 'selesai'])],
+        ]);
+
+        $assignments = $karyawan->onboardingAssignments()
+            ->whereIn('id', array_keys($validated['statuses']))
+            ->get()
+            ->keyBy('id');
+
+        if ($assignments->count() !== count($validated['statuses'])) {
+            return redirect()->back()
+                ->withErrors(['statuses' => 'Status task onboarding tidak valid.'])
+                ->withInput();
+        }
+
+        DB::transaction(function () use ($assignments, $validated): void {
+            foreach ($validated['statuses'] as $assignmentId => $status) {
+                $assignments->get($assignmentId)->update(['status' => $status]);
+            }
+        });
+
+        return redirect()
+            ->route('karyawan.show', $karyawan)
+            ->with('success', 'Status task onboarding berhasil disimpan.');
+    }
+
+    public function approveKaryawan(Karyawan $karyawan): RedirectResponse
+    {
+        return DB::transaction(function () use ($karyawan): RedirectResponse {
+            $employee = Karyawan::query()
+                ->lockForUpdate()
+                ->findOrFail($karyawan->id);
+
+            if ($employee->status !== 'ONBOARDING') {
+                return redirect()->back()
+                    ->withErrors(['approval' => 'Karyawan ini tidak sedang dalam proses onboarding.']);
+            }
+
+            $assignments = $employee->onboardingAssignments()
+                ->lockForUpdate()
+                ->get();
+
+            if ($assignments->isEmpty() || $assignments->contains(fn ($assignment) => $assignment->status !== 'selesai')) {
+                return redirect()->back()
+                    ->withErrors(['approval' => 'Selesaikan semua task onboarding sebelum menyetujui karyawan ini.']);
+            }
+
+            $employee->status = 'AKTIF';
+            $employee->save();
+
+            return redirect()
+                ->route('onboarding.index')
                 ->with('success', 'Onboarding disetujui. Status karyawan sekarang Aktif.');
         });
     }

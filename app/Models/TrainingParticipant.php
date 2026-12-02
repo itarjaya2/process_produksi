@@ -10,6 +10,7 @@ class TrainingParticipant extends Model
     protected $fillable = [
         'training_id',
         'karyawanstaff_id',
+        'karyawan_id',
         'nilai_pre_test',
         'nilai_post_test',
         'hasil_training',
@@ -40,5 +41,10 @@ class TrainingParticipant extends Model
     public function karyawanstaff(): BelongsTo
     {
         return $this->belongsTo(Karyawanstaff::class);
+    }
+
+    public function karyawan(): BelongsTo
+    {
+        return $this->belongsTo(Karyawan::class);
     }
 }

@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         $this->call(DepartemenSeeder::class);
+        $this->call(ProcessNameSeeder::class);
 
         if (! app()->environment('production')) {
             $this->call([
@@ -26,6 +27,7 @@ class DatabaseSeeder extends Seeder
                 OnboardingTaskSeeder::class,
                 OffboardingTaskSeeder::class,
                 NewLemburSeeder::class,
+                TimeOffSeeder::class,
                 LemburApprovalUserSeeder::class,
             ]);
         }

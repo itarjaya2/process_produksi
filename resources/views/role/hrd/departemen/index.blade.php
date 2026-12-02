@@ -6,55 +6,50 @@
     <style>
         /* ---------- Card ---------- */
         .department-card {
-            border: 1px solid #e4e6e8;
+            border: 1px solid var(--bs-border-color);
             border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(50, 50, 93, .04);
-        }
-
-        .department-page-heading {
-            color: #697a8d;
-            font-size: 12px;
+            box-shadow: var(--bs-box-shadow-sm);
         }
 
         .department-count {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 4px 8px;
-            border: 1px solid #e7e8ff;
+            padding: 2px 7px;
+            border: 1px solid var(--bs-primary-border-subtle);
             border-radius: 5px;
-            background: #f1f1ff;
-            color: #696cff;
-            font-size: 11px;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            font-size: 10px;
             font-weight: 600;
             white-space: nowrap;
         }
 
         .department-toolbar-icon {
             display: inline-flex;
-            width: 42px;
-            height: 42px;
-            flex: 0 0 42px;
+            width: 36px;
+            height: 36px;
+            flex: 0 0 36px;
             align-items: center;
             justify-content: center;
             border-radius: 10px;
-            background: #f1f1ff;
-            color: #696cff;
-            font-size: 21px;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            font-size: 18px;
         }
 
         .department-toolbar-title {
-            color: #434455;
-            font-size: 16px;
+            color: var(--bs-body-color);
+            font-size: 14px;
             font-weight: 700;
-            line-height: 1.25;
+            line-height: 1.3;
         }
 
         /* ---------- Focus states ---------- */
         .department-toolbar .form-control:focus,
         .department-form .form-control:focus {
-            border-color: #696cff;
-            box-shadow: 0 0 0 .2rem rgba(105, 108, 255, .12);
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 var(--bs-focus-ring-width) var(--bs-primary-bg-subtle);
         }
 
         /* ---------- Table ---------- */
@@ -62,13 +57,13 @@
             position: sticky;
             top: 0;
             z-index: 1;
-            padding: 12px 16px;
-            border-bottom: 1px solid #e9eaee;
-            background: #f8f8fb;
-            color: #a1acb8;
-            font-size: 11px;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--bs-border-color);
+            background: var(--bs-body-bg);
+            color: var(--bs-secondary-color);
+            font-size: 10px;
             font-weight: 700;
-            letter-spacing: .65px;
+            letter-spacing: .5px;
             text-transform: uppercase;
             white-space: nowrap;
             vertical-align: middle;
@@ -80,11 +75,16 @@
         }
 
         .department-table > tbody > tr > td {
-            padding: 13px 16px;
-            border-bottom: 1px solid #f2f3f5;
-            color: #5d5f6e;
-            font-size: 13px;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--bs-border-color);
+            color: var(--bs-body-color);
+            font-size: 11px;
+            line-height: 1.35;
             vertical-align: middle;
+        }
+
+        .department-table > tbody > tr > td:not([colspan]) {
+            white-space: nowrap;
         }
 
         .department-table > tbody > tr:last-child > td {
@@ -96,45 +96,77 @@
         }
 
         .department-table > tbody > tr:hover {
-            background: #f8f8fc;
+            background: var(--bs-tertiary-bg);
         }
 
         .department-name {
-            color: #32334a;
+            color: var(--bs-body-color);
             font-weight: 600;
         }
 
         .department-name-cell {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .department-name-icon {
             display: inline-flex;
-            width: 34px;
-            height: 34px;
-            flex: 0 0 34px;
+            width: 28px;
+            height: 28px;
+            flex: 0 0 28px;
             align-items: center;
             justify-content: center;
             border-radius: 9px;
-            background: #f1f1ff;
-            color: #696cff;
-            font-size: 17px;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            font-size: 14px;
         }
 
         .department-action-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 36px;
-            height: 36px;
+            width: 32px;
+            height: 32px;
             padding: 0;
         }
 
         .department-toolbar {
-            background: #fff;
-            padding: 18px 20px;
+            background: var(--bs-paper-bg);
+            padding: 12px 14px;
+        }
+
+        .department-page-header {
+            margin-bottom: 1rem !important;
+        }
+
+        .department-page-header h4 {
+            font-size: 20px;
+            line-height: 1.3;
+        }
+
+        .department-page-header p {
+            font-size: 12px;
+        }
+
+        .department-page-header > .btn,
+        .department-active-filter .btn {
+            font-size: 12px;
+        }
+
+        .department-toolbar small.text-muted {
+            font-size: 11px;
+        }
+
+        .department-toolbar .form-control,
+        .department-toolbar .btn {
+            font-size: 12px;
+            min-height: 32px;
+        }
+
+        .hrd-department-page .pagination .page-link {
+            font-size: 11px;
         }
 
         .department-search {
@@ -147,27 +179,27 @@
 
         .department-empty-icon {
             display: inline-flex;
-            width: 52px;
-            height: 52px;
+            width: 42px;
+            height: 42px;
             align-items: center;
             justify-content: center;
-            margin-bottom: 12px;
+            margin-bottom: 8px;
             border-radius: 14px;
-            background: #f1f1ff;
-            color: #696cff;
-            font-size: 25px;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            font-size: 21px;
         }
 
         .hrd-success-alert {
-            border: 1px solid #c3e6cb;
-            background: #f0faf4;
-            color: #218838;
+            border: 1px solid var(--bs-success-border-subtle);
+            background: var(--bs-success-bg-subtle);
+            color: var(--bs-success-text-emphasis);
         }
 
         .hrd-error-alert {
-            border: 1px solid #f1c1c5;
-            background: #fff5f5;
-            color: #a9323e;
+            border: 1px solid var(--bs-danger-border-subtle);
+            background: var(--bs-danger-bg-subtle);
+            color: var(--bs-danger-text-emphasis);
         }
 
         @media (max-width: 575.98px) {
@@ -193,18 +225,24 @@
         }
     </style>
 
-    <div class="container-xxl flex-grow-1 container-p-y">
+    <div class="container-xxl flex-grow-1 container-p-y hrd-department-page">
         {{-- ===== Header ===== --}}
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+        <div class="department-page-header d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
             <div>
-                <div class="department-page-heading mb-1">HRD <span class="mx-1">/</span> Departemen</div>
-                <h4 class="fw-bold mb-1">Manajemen Departemen</h4>
+                <h4 class="fw-bold mb-1">
+                    <i class="bx bx-buildings me-2 text-primary" aria-hidden="true"></i>Manajemen Departemen
+                </h4>
                 <p class="text-muted mb-0">Kelola departemen yang digunakan pada data karyawan.</p>
             </div>
             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#departmentModal">
                 <i class="bx bx-plus me-1" aria-hidden="true"></i>Tambah Departemen
             </button>
         </div>
+
+        @include('role.hrd.partials.employee-navigation', [
+            'activeSection' => 'departments',
+            'activeEmployeeType' => null,
+        ])
 
         {{-- ===== Alerts ===== --}}
         @if (session('success'))
@@ -231,7 +269,7 @@
         @endif
         {{-- ===== Active filter ===== --}}
         @if (request()->filled('search'))
-            <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+            <div class="department-active-filter d-flex align-items-center gap-2 flex-wrap mb-3">
                 <small class="text-muted">Hasil pencarian:</small>
                 <span class="badge rounded-pill bg-label-primary">{{ request('search') }}</span>
                 <a href="{{ route('departemen.index') }}" class="btn btn-sm btn-label-secondary">
@@ -321,7 +359,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="py-5 text-center">
+                                <td colspan="3" class="py-4 text-center">
                                     <span class="department-empty-icon" aria-hidden="true"><i class="bx bx-buildings"></i></span>
                                     <h6 class="fw-semibold mb-1">
                                         {{ request()->filled('search') ? 'Departemen tidak ditemukan' : 'Belum ada data departemen' }}

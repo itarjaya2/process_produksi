@@ -178,8 +178,8 @@ class ProsesProduksiController extends Controller
         ];
 
         // Kirim $daftarProses (bukan masterProses) ke view index
-        return view('role.produksi.proses_produksi.index', compact('prosesProduksi', 'daftarProses', 'total'));
-    }
+        return view('role.Produksi.produksidept.proses.index', compact('prosesProduksi', 'daftarProses', 'total'));
+        }
 
     public function create()
     {

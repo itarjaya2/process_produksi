@@ -55,6 +55,7 @@
 
     <link rel="stylesheet" href="{{ asset('assets/vendor/css/core.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/demo.css') }}" />
+    
 
     <!-- Vendors CSS -->
 
@@ -144,20 +145,15 @@
                         </ul>
                     </li>
                     <li
-                        class="menu-item {{ request()->routeIs('staff.*', 'karyawan.*', 'departemen.*', 'training.*', 'onboarding.*', 'offboarding.*', 'asset.*', 'newlembur.*', 'newlemburstaff.*') ? 'active open' : '' }}">
+                        class="menu-item {{ request()->routeIs('staff.*', 'karyawan.*', 'departemen.*', 'training.*', 'onboarding.*', 'offboarding.*', 'asset.*', 'newlembur.*', 'newlemburstaff.*', 'timeoff.*') ? 'active open' : '' }}">
                         <a href="javascript:void(0);" class="menu-link menu-toggle">
                             <i class="menu-icon icon-base bx bx-group"></i>
                             <div data-i18n="HRD">HRD</div>
                         </a>
                         <ul class="menu-sub">
-                            <li class="menu-item {{ request()->routeIs('staff.index') ? 'active' : '' }}">
+                            <li class="menu-item {{ request()->routeIs('staff.*', 'karyawan.*') ? 'active' : '' }}">
                                 <a href="{{ route('staff.index') }}" class="menu-link">
-                                    <div data-i18n="Staff">Staff</div>
-                                </a>
-                            </li>
-                            <li class="menu-item {{ request()->routeIs('karyawan.index') ? 'active' : '' }}">
-                                <a href="{{ route('karyawan.index') }}" class="menu-link">
-                                    <div data-i18n="Non Staff">Non Staff</div>
+                                    <div data-i18n="List Karyawan">List Karyawan</div>
                                 </a>
                             </li>
                             <li class="menu-item {{ request()->routeIs('departemen.*') ? 'active' : '' }}">
@@ -183,6 +179,11 @@
                             <li class="menu-item {{ request()->routeIs('asset.*') ? 'active' : '' }}">
                                 <a href="{{ route('asset.index') }}" class="menu-link">
                                     <div data-i18n="Asset">Asset</div>
+                                </a>
+                            </li>
+                            <li class="menu-item {{ request()->routeIs('timeoff.*') ? 'active' : '' }}">
+                                <a href="{{ route('timeoff.index') }}" class="menu-link">
+                                    <div data-i18n="Time Off">Time Off</div>
                                 </a>
                             </li>
                             <li class="menu-item {{ request()->routeIs('newlembur.*') ? 'active' : '' }}">

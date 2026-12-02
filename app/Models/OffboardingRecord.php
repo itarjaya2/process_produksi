@@ -9,6 +9,7 @@ class OffboardingRecord extends Model
 {
     protected $fillable = [
         'karyawanstaff_id',
+        'karyawan_id',
         'tanggal_pengajuan',
         'tanggal_kerja_terakhir',
         'catatan',
@@ -25,5 +26,10 @@ class OffboardingRecord extends Model
     public function karyawanstaff(): BelongsTo
     {
         return $this->belongsTo(Karyawanstaff::class);
+    }
+
+    public function karyawan(): BelongsTo
+    {
+        return $this->belongsTo(Karyawan::class);
     }
 }

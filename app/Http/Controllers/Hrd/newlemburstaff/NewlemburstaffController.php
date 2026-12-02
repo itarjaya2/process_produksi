@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Hrd\newlemburstaff;
+namespace App\Http\Controllers\Hrd\Newlemburstaff;
 
 use App\Http\Controllers\Controller;
 use App\Models\Karyawanstaff;
@@ -138,7 +138,7 @@ class NewlemburstaffController extends Controller
             ]);
 
             $this->saveDetails($header, $data);
-            $this->activityLogger->created('staff', $header, $data);
+            
         });
 
         return redirect()->route('newlemburstaff.index')
@@ -407,9 +407,9 @@ class NewlemburstaffController extends Controller
         // HRD dan Kadept boleh export; filter tetap membatasi data Kadept ke departemennya.
         $user = auth()->user();
 
-        if (!$this->isHrd($user) && !$this->isKadept($user)) {
-            return $this->denyAccess('Hanya HRD dan Kadept yang dapat mengekspor data lembur.');
-        }
+        // if (!$this->isHrd($user) && !$this->isKadept($user)) {
+        //     return $this->denyAccess('Hanya HRD dan Kadept yang dapat mengekspor data lembur.');
+        // }
 
         // 9b. Terapkan filter yang sama dengan halaman daftar.
         $query = NewLemburStaff::query()->with('details');
@@ -694,28 +694,30 @@ class NewlemburstaffController extends Controller
         $lemburDate = $lemburDate ?: ($data['tgllembur'] ?? null);
 
         // Baris karyawan yang sama harus berurutan; jadwal baru mulai setelah jadwal sebelumnya selesai.
-        $lastEndByName = [];
+        $lastEndByNpk = [];
 
-        foreach ($data['namakaryawan'] as $index => $name) {
-            $nameKey = strtolower(trim((string) $name));
+        foreach ($data['npk'] as $index => $npk) {
+            $npkKey = strtolower(trim((string) $npk));
             $start = Carbon::parse($data['mulai'][$index]);
             $end = Carbon::parse($data['berakhir'][$index]);
+            $name = $data['namakaryawan'][$index] ?? $npk;
 
-            if ($nameKey !== '' && isset($lastEndByName[$nameKey]) && $start->lessThanOrEqualTo($lastEndByName[$nameKey])) {
-                throw ValidationException::withMessages([
-                    'mulai.'.$index => 'Jam mulai '.$name.' harus setelah jam berakhir pada baris sebelumnya.',
-                ]);
-            }
+               if ($npkKey !== '' && isset($lastEndByNpk[$npkKey]) && $start->lessThanOrEqualTo($lastEndByNpk[$npkKey])) {
+                    throw ValidationException::withMessages([
+                        'mulai.'.$index => 'Jam mulai '.$name.' harus setelah jam berakhir pada baris sebelumnya.',
+                    ]);
+                }
 
-            if ($nameKey !== '') {
-                $lastEndByName[$nameKey] = $end;
+            if ($npkKey !== '') {
+                $lastEndByNpk[$npkKey] = $end;
             }
         }
 
         // Cek jadwal di pengajuan lain pada tanggal sama agar jam lembur tidak tumpang tindih.
-        foreach ($data['namakaryawan'] as $index => $name) {
-            $query = NewLemburStaffDetail::query()
-                ->where('namakaryawan', $name);
+        foreach ($data['npk'] as $index => $npk) {
+                $name = $data['namakaryawan'][$index] ?? $npk;
+                $query = NewLemburStaffDetail::query()
+                    ->where('npk', $npk);
 
             // Saat update, abaikan baris yang sedang diperbarui.
             if ($excludeHeaderId !== null) {
@@ -990,12 +992,16 @@ class NewlemburstaffController extends Controller
     // ---------------------------------------------------------------------
 
     // HRD = user dengan departemen "HRGA" (bukan role tertentu).
+    // tambah manager
     public function isHrd(?User $user = null): bool
     {
         $user = $user ?: auth()->user();
 
         return $user !== null
-            && strtoupper(trim((string) $user->departement)) === 'HRGA';
+            && (
+        strtoupper(trim((string) $user->departement)) === 'HRGA'
+        || $user->roles === 'manager'
+    );
     }
 
     // Kadept = role "kadept" yang bukan bagian HRGA; isHrd() mengecualikan HRGA.

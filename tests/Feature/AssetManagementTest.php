@@ -17,6 +17,10 @@ afterEach(function () {
 test('HRD can list, create and edit assets', function () {
     $this->get(route('asset.index'))
         ->assertOk()
+        ->assertSeeInOrder(['List Karyawan', 'Departemen', 'Asset', 'Training'])
+        ->assertSee('href="'.route('asset.index').'"', false)
+        ->assertSee('aria-current="page"', false)
+        ->assertSee('class="nav-link active"', false)
         ->assertSee('Manajemen Asset')
         ->assertSee('Belum ada data asset');
 

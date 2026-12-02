@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('event_type', 20);
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
             $table->json('changes')->nullable();
-            $table->timestamp('created_at')->useCurrent();
+            $table->timestamps();
 
             $table->index(['module', 'header_id']);
             $table->index(['department', 'created_at']);

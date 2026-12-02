@@ -177,6 +177,17 @@ class LemburKategoriService
         if ($isMinggu || $isHariBesar) {
             $kategoriLibur = $isHariBesar ? self::KATEGORI_LH : self::KATEGORI_LM;
 
+            // Add LM for staff on sunday    
+            if (
+                !$isHariBesar
+                && $isMinggu
+                && $golongan === self::GOLONGAN_STAFF
+                && $totalMenit >= self::S4_STAFF_MIN
+                && $totalMenit < self::MENIT_7_JAM
+            ) {
+                return [$this->segment(self::KATEGORI_LM, $totalMenit)];
+            }
+
             if ($totalMenit === self::MENIT_7_JAM) {
                 return [$this->segment($kategoriLibur, self::MENIT_7_JAM)];
             }

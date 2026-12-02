@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Produksi\DeptProduksi;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessSpreadsheetAndDbJob;
 use App\Models\ActivityLog;
 use App\Models\Karyawan;
 use App\Models\Karyawanstaff;
@@ -10,7 +11,6 @@ use App\Models\Prodev;
 use App\Models\ProsesProduksi;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -29,18 +29,45 @@ class SpreadsheetController extends Controller
         $karyawanstaff = Karyawanstaff::all();
         $job = Prodev::all();
 
-        return view('role.produksi.produksidept.proses.spreadsheet', compact('karyawan', 'karyawanstaff', 'job'));
+        return view('role.Produksi.produksidept.proses.spreadsheet', compact('karyawan', 'karyawanstaff', 'job'));
     }
 
     public function getJob($id)
     {
         $job = Prodev::find($id);
         if ($job) {
+            $recordedProcesses = ProsesProduksi::query()
+                ->where('job', (string) $job->id)
+                ->whereNotNull('proses')
+                ->get(['proses', 'mesin'])
+                ->groupBy(fn ($record) => strtoupper(trim((string) $record->proses)));
+
+            $processNames = DB::table('process_names')
+                ->where('prodev_id', $job->id)
+                ->orderBy('urutan')
+                ->get(['urutan', 'process_name'])
+                ->map(function ($process) use ($recordedProcesses) {
+                    $records = $recordedProcesses->get(
+                        strtoupper(trim($process->process_name)),
+                        collect()
+                    );
+                    $process->is_recorded = $records->isNotEmpty();
+                    $process->machines = $records
+                        ->pluck('mesin')
+                        ->filter(fn ($machine) => trim((string) $machine) !== '')
+                        ->map(fn ($machine) => trim((string) $machine))
+                        ->unique(fn ($machine) => strtoupper($machine))
+                        ->values();
+
+                    return $process;
+                });
+
             return response()->json([
                 'product' => $job->product ?? '',
                 'designno' => $job->designno ?? '',
                 'po' => $job->po ?? '',
                 'qty' => $job->qty ?? '',
+                'process_names' => $processNames,
             ]);
         }
 
@@ -167,51 +194,87 @@ class SpreadsheetController extends Controller
             }
 
             // =================================================================
-            // --- TAMBAHAN LOGIKA CEK DUPLIKAT DI SINI ---
+            // CEK DUPLIKAT
+            // Ditolak HANYA jika JOB + PROSES + MESIN + Set + Run + Finish
+            // semuanya sama (waktu dibandingkan sampai level menit).
+            // - Job/proses/mesin sama tapi jam beda          = BOLEH
+            // - Jam sama tapi proses atau mesin atau job beda = BOLEH
+            // Shift, operator, tanggal, dll tidak ikut dicek.
             // =================================================================
             $duplikatList = [];
             $processedKeys = [];
 
+            // Ambil sekali semua waktu yang sudah ada di DB untuk job-job di form ini
+            $jobsInForm = [];
             for ($i = 0; $i < $rowsCount; $i++) {
-                $currentJob = trim($validated['job'][$i] ?? '');
-                $currentOperator = trim($validated['operator'][$i] ?? '');
-                $currentShift = trim($validated['shift'][$i] ?? '');
-                $currentTanggal = trim($validated['tanggal'][$i] ?? '');
-                $currentProses = trim($validated['proses'][$i] ?? '');
-
-                if (! empty($currentJob)) {
-                    $uniqueKey = $currentJob.'|'.$currentOperator.'|'.$currentProses.'|'.$currentShift.'|'.$currentTanggal;
-
-                    // A. Cek ketik ganda di dalam form yang sedang di-submit
-                    if (in_array($uniqueKey, $processedKeys)) {
-                        $duplikatList[] = "Job <b>{$currentJob}</b> (Tanggal: {$currentTanggal}, Proses: {$currentProses}, (Operator: {$currentOperator}, Shift: {$currentShift}) - <i>Ketik ganda di form</i>";
-
-                        continue;
-                    }
-
-                    // B. Cek apakah sudah ada di database MySQL?
-                    // (Pastikan Model ProsesProduksi dipanggil, bisa pakai \App\Models\ProsesProduksi)
-                    $existsInDb = ProsesProduksi::where('job', $currentJob)
-                        ->where('operator', $currentOperator)
-                        ->where('shift', $currentShift)
-                        ->where('tanggal', $currentTanggal)
-                        ->where('proses', $currentProses)
-                        ->exists();
-
-                    if ($existsInDb) {
-                        $duplikatList[] = "Job <b>{$currentJob}</b> (Tanggal: {$currentTanggal},Proses: {$currentProses},(Operator: {$currentOperator}, Shift: {$currentShift}) - <i>Sudah ada di database</i>";
-
-                        continue;
-                    }
-
-                    $processedKeys[] = $uniqueKey;
+                $j = trim($validated['job'][$i] ?? '');
+                if ($j !== '') {
+                    $jobsInForm[$j] = true;
                 }
             }
 
-            // JIKA KETEMU DUPLIKAT: Tolak saat itu juga & tampilkan pesan ke layar!
+            $existingKeys = [];
+            if (! empty($jobsInForm)) {
+                $existingRows = ProsesProduksi::whereIn('job', array_keys($jobsInForm))
+                    ->get(['job', 'proses', 'mesin', 'set', 'run', 'finish']);
+                foreach ($existingRows as $er) {
+                    $fp = $this->waktuFingerprint($er->set, $er->run, $er->finish);
+                    if ($fp !== null) {
+                        $existingKeys[$this->duplikatKey($er->job, $er->proses, $er->mesin, $fp)] = true;
+                    }
+                }
+            }
+
+            for ($i = 0; $i < $rowsCount; $i++) {
+                $currentJob = trim($validated['job'][$i] ?? '');
+                if ($currentJob === '') {
+                    continue;
+                }
+
+                $fp = $this->waktuFingerprint(
+                    $validated['set'][$i] ?? null,
+                    $validated['run'][$i] ?? null,
+                    $validated['finish'][$i] ?? null
+                );
+
+                // Jika set/run/finish kosong semua, tidak ada dasar pembanding -> lewati
+                if ($fp === null) {
+                    continue;
+                }
+
+                $currentProses = trim($validated['proses'][$i] ?? '');
+                $currentMesin = trim($validated['mesin'][$i] ?? '');
+                $uniqueKey = $this->duplikatKey($currentJob, $currentProses, $currentMesin, $fp);
+                $labelWaktu = $this->waktuLabel(
+                    $validated['set'][$i] ?? null,
+                    $validated['run'][$i] ?? null,
+                    $validated['finish'][$i] ?? null
+                );
+                $barisKe = $i + 1;
+                $jobEsc = e($currentJob);
+                $prosesEsc = e($currentProses);
+                $mesinEsc = e($currentMesin !== '' ? $currentMesin : '-');
+
+                // A. Ketik ganda di dalam form yang sedang di-submit
+                if (isset($processedKeys[$uniqueKey])) {
+                    $duplikatList[] = "Baris {$barisKe}: Job <b>{$jobEsc}</b>, Proses {$prosesEsc}, Mesin {$mesinEsc} ({$labelWaktu}) - <i>Sama persis dengan baris lain di form ini</i>";
+
+                    continue;
+                }
+
+                // B. Sudah ada di database
+                if (isset($existingKeys[$uniqueKey])) {
+                    $duplikatList[] = "Baris {$barisKe}: Job <b>{$jobEsc}</b>, Proses {$prosesEsc}, Mesin {$mesinEsc} ({$labelWaktu}) - <i>Sudah ada di database</i>";
+
+                    continue;
+                }
+
+                $processedKeys[$uniqueKey] = true;
+            }
+
             if (! empty($duplikatList)) {
                 return back()->withInput()
-                    ->with('error_duplikat', '<b>Data gagal disimpan!</b> Terdapat data pengerjaan yang sudah pernah diinput:<br>• '.implode('<br>• ', $duplikatList));
+                    ->with('error_duplikat', '<b>Data gagal disimpan!</b> Job, Proses, Mesin, dan Set/Run/Finish yang sama sudah pernah diinput:<br>• '.implode('<br>• ', $duplikatList));
             }
             // =================================================================
 
@@ -298,6 +361,82 @@ class SpreadsheetController extends Controller
         }
     }
 
+    /** Normalisasi satu nilai datetime ke 'Y-m-d H:i' (level menit). Kosong / '-' => ''. */
+    private function normalizeWaktu($value): string
+    {
+        $value = trim((string) $value);
+        if ($value === '' || $value === '-') {
+            return '';
+        }
+        try {
+            return Carbon::parse($value)->format('Y-m-d H:i');
+        } catch (\Exception $e) {
+            return $value;
+        }
+    }
+
+    /** Sidik jari Set|Run|Finish. Mengembalikan null jika ketiganya kosong. */
+    private function waktuFingerprint($set, $run, $finish): ?string
+    {
+        $s = $this->normalizeWaktu($set);
+        $r = $this->normalizeWaktu($run);
+        $f = $this->normalizeWaktu($finish);
+
+        if ($s === '' && $r === '' && $f === '') {
+            return null;
+        }
+
+        return $s.'|'.$r.'|'.$f;
+    }
+
+    /** Kunci duplikat: job + proses + mesin + waktu (case-insensitive, spasi dirapikan). */
+    private function duplikatKey($job, $proses, $mesin, string $fingerprint): string
+    {
+        $n = fn ($v) => mb_strtoupper(trim((string) $v));
+
+        return $n($job).'|'.$n($proses).'|'.$n($mesin).'|'.$fingerprint;
+    }
+
+    /** Teks ringkas Set/Run/Finish untuk pesan error. */
+    private function waktuLabel($set, $run, $finish): string
+    {
+        $fmt = function ($v) {
+            $n = $this->normalizeWaktu($v);
+
+            return $n === '' ? '-' : Carbon::parse($n)->format('d-m-Y H:i');
+        };
+
+        return 'Set: '.$fmt($set).', Run: '.$fmt($run).', Finish: '.$fmt($finish);
+    }
+
+    /** Daftar kolom JT dinamis di tabel proses_produksis => label tampilan. */
+    private const JT_COLUMNS = [
+        'warna' => 'Warna', 'banjir' => 'Banjir', 'beset' => 'Beset', 'notok' => 'Not Ok',
+        'powder' => 'Powder', 'wb' => 'WB', 'uvkasar' => 'Uv Kasar', 'uvmbleset' => 'Uv Mbleset',
+        'tidakuv' => 'Tidak UV', 'hotprint' => 'Hotprint', 'laminating' => 'Laminating',
+        'laminasikurang' => 'Laminasi Kurang', 'laminasi' => 'Laminasi',
+        'tidakpresisi' => 'Tidak Presisi', 'pecah' => 'Pecah', 'emboss' => 'Emboss',
+        'porforasi' => 'Porforasi', 'sobek' => 'Sobek', 'lengket' => 'Lengket', 'll' => 'LL',
+    ];
+
+    /** Rincian JT (jenis + jumlah) untuk satu record; hanya yang nilainya > 0. */
+    private function buildJtDetail($data): array
+    {
+        $out = [];
+        foreach (self::JT_COLUMNS as $col => $label) {
+            $raw = $data->{$col} ?? null;
+            if ($raw === null || $raw === '') {
+                continue;
+            }
+            $num = (float) str_replace(',', '.', str_replace('.', '', (string) $raw));
+            if ($num > 0) {
+                $out[] = ['key' => $col, 'label' => $label, 'value' => $num];
+            }
+        }
+
+        return $out;
+    }
+
     public function calculateDerivedValues($record)
     {
         // Pastikan nilai input, jtdrik, dan upspk adalah angka sebelum melakukan perhitungan
@@ -317,7 +456,6 @@ class SpreadsheetController extends Controller
             'lem',
             'lem setengah jadi',
             'sortir lem',
-
         ])) {
             // jtdrik = jtpcs/upspk
             $record->jtdrik = $upspk > 0 ? $record->jtpcs / $upspk : 0;
@@ -351,6 +489,120 @@ class SpreadsheetController extends Controller
         $record->total_pengerjaan_pcs = $record->jtpcs + $record->outputpcs;
 
         return $record;
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    // HALAMAN BARU: "Proses Produksi — Grid" (tampilan ala Excel, semua
+    // baris ditampilkan sekaligus lewat virtual scrolling, bukan
+    // pagination server-side). Ditambahkan sebagai method BARU — index(),
+    // indexdata(), store(), inlineUpdate(), destroy() dkk TIDAK disentuh
+    // sama sekali, jadi halaman lama tetap jalan seperti biasa.
+    // ══════════════════════════════════════════════════════════════════
+
+    /**
+     * Render cangkang halaman grid (toolbar filter + tabel kosong).
+     * Data baris diambil lewat gridData() via fetch(), bukan di-load
+     * langsung di sini — supaya nanti mudah kalau mau filter ulang tanpa
+     * reload halaman.
+     */
+    public function indexGrid(Request $request)
+    {
+        $daftarProses = ProsesProduksi::select('proses')
+            ->whereNotNull('proses')
+            ->distinct()
+            ->orderBy('proses')
+            ->pluck('proses');
+
+        $daftarMesin = ProsesProduksi::select('mesin')
+            ->whereNotNull('mesin')
+            ->where('mesin', '!=', '')
+            ->distinct()
+            ->orderBy('mesin')
+            ->pluck('mesin');
+
+        $daftarShift = ProsesProduksi::select('shift')
+            ->whereNotNull('shift')
+            ->where('shift', '!=', '')
+            ->distinct()
+            ->orderBy('shift')
+            ->pluck('shift');
+
+        return view('role.Produksi.produksidept.proses.index-grid', compact('daftarProses', 'daftarMesin', 'daftarShift'));
+    }
+
+    /**
+     * Endpoint JSON untuk halaman grid. Mengembalikan SELURUH baris yang
+     * cocok dengan filter (TIDAK dipaginate — sesuai permintaan "tampil
+     * semua row"), plus rekap total (grand total) yang dihitung dari
+     * SELURUH baris hasil filter (bukan cuma satu halaman seperti di
+     * indexdata()).
+     *
+     * Filter & rumus derived value sengaja memakai method yang SUDAH ADA
+     * (applyProsesFilters, computeTotalJam, calculateDerivedValues) biar
+     * hasilnya taat asas dengan indexdata()/export — tidak ada logika
+     * yang diduplikasi/ditulis ulang.
+     */
+    public function gridData(Request $request)
+    {
+        $query = ProsesProduksi::query();
+        $this->applyProsesFilters($query, $request);
+
+        // applyProsesFilters() belum menghandle filter "shift" (itu cuma
+        // ditambahkan di indexdata()), jadi ditambahkan lagi di sini biar
+        // filter Shift di toolbar grid ikut berfungsi.
+        $filterShift = $request->get('shift');
+        if ($filterShift !== null && $filterShift !== '') {
+            $query->where('shift', $filterShift);
+        }
+
+        $records = $query->orderBy('id', 'desc')->get();
+
+        $rows = $records->map(function ($data) {
+            $data->totaljam = $this->computeTotalJam($data);
+            $this->calculateDerivedValues($data);
+
+            return [
+                'id' => $data->id,
+                'job' => $data->job,
+                'product' => $data->product,
+                'designno' => $data->designno,
+                'po' => $data->po,
+                'proses' => $data->proses,
+                'mesin' => $data->mesin,
+                'operator' => $data->operator,
+                'shift' => $data->shift,
+                'tanggal' => $data->tanggal ? Carbon::parse($data->tanggal)->format('Y-m-d') : null,
+                'qty' => (float) ($data->qty ?? 0),
+                'set' => $data->set,
+                'run' => $data->run,
+                'finish' => $data->finish,
+                'upspk' => (float) ($data->upspk ?? 0),
+                'input' => (float) ($data->input ?? 0),
+                'jtdrik' => (float) ($data->jtdrik ?? 0),
+                'jtpcs' => (float) ($data->jtpcs ?? 0),
+                'outputpcs' => (float) ($data->outputpcs ?? 0),
+                'outputdrik' => (float) ($data->outputdrik ?? 0),
+                'total_pengerjaan_drik' => (float) ($data->total_pengerjaan_drik ?? 0),
+                'total_pengerjaan_pcs' => (float) ($data->total_pengerjaan_pcs ?? 0),
+                'totaljam' => (float) ($data->totaljam ?? 0),
+                'jt_detail' => $this->buildJtDetail($data),
+                'jt_unit' => strtoupper(trim((string) $data->proses)) === 'SORTIR CETAK' ? 'drik' : 'pcs',
+                'created_at' => $data->created_at ? $data->created_at->copy()->setTimezone('Asia/Jakarta')->format('Y-m-d H:i:s') : null,
+            ];
+        })->values();
+
+        $total = [
+            'input' => $rows->sum('input'),
+            'jtdrik' => $rows->sum('jtdrik'),
+            'jtpcs' => $rows->sum('jtpcs'),
+            'outputpcs' => $rows->sum('outputpcs'),
+            'outputdrik' => $rows->sum('outputdrik'),
+        ];
+
+        return response()->json([
+            'rows' => $rows,
+            'total' => $total,
+        ]);
     }
 
     // list data proses
@@ -843,20 +1095,20 @@ class SpreadsheetController extends Controller
         // 7. KIRIM DATA KE BLADE
         return view('role.produksi.produksidept.proses.report', compact('rangkuman', 'detailProses', 'job_id', 'docket', 'product', 'total', 'jobsToQuery'));
     }
-
+    
     public function destroy(Request $request, $id)
     {
         $record = ProsesProduksi::findOrFail($id);
-
+    
         // Snapshot lengkap data sebelum dihapus — disimpan sebagai old_value di
         // Activity Log, supaya walau baris aslinya sudah hilang dari tabel
         // proses_produksis, riwayatnya tetap bisa ditelusuri.
-        $snapshot = Arr::only($record->toArray(), [
+        $snapshot = \Illuminate\Support\Arr::only($record->toArray(), [
             'job', 'product', 'designno', 'po', 'qty', 'proses', 'mesin',
             'operator', 'shift', 'tanggal', 'set', 'run', 'finish', 'break',
             'upspk', 'input', 'jtdrik', 'jtpcs', 'outputdrik', 'outputpcs',
         ]);
-
+    
         DB::transaction(function () use ($record, $snapshot) {
             ActivityLog::create([
                 'proses_produksi_id' => $record->id,
@@ -865,292 +1117,234 @@ class SpreadsheetController extends Controller
                 'old_value' => json_encode($snapshot),
                 'new_value' => null,
             ]);
-
+    
             $record->delete();
         });
-
+    
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
                 'message' => 'Data berhasil dihapus.',
             ]);
         }
-
+    
         return back()->with('success', 'Data berhasil dihapus.');
     }
 
-    public function bulkDestroy(Request $request)
-    {
-        $ids = $request->input('ids', []);
-        if (is_string($ids)) {
-            $ids = json_decode($ids, true) ?? array_filter(explode(',', $ids));
-        }
+    public function inlineUpdate(Request $request)
+{
+    $allowedFields = ['input', 'jtdrik', 'jtpcs', 'upspk', 'shift', 'operator', 'set', 'run', 'finish', 'tanggal', 'qty', 'mesin'];
+    $stringFields = ['operator', 'set', 'run', 'finish', 'tanggal', 'mesin'];
 
-        if (empty($ids) || ! is_array($ids)) {
-            if ($request->wantsJson() || $request->ajax()) {
-                return response()->json(['success' => false, 'message' => 'Tidak ada data yang dipilih.'], 400);
-            }
-
-            return back()->with('error', 'Tidak ada data yang dipilih.');
-        }
-
-        $records = ProsesProduksi::whereIn('id', $ids)->get();
-
-        if ($records->isEmpty()) {
-            if ($request->wantsJson() || $request->ajax()) {
-                return response()->json(['success' => false, 'message' => 'Data tidak ditemukan.'], 404);
-            }
-
-            return back()->with('error', 'Data tidak ditemukan.');
-        }
-
-        $deletedCount = 0;
-        DB::transaction(function () use ($records, &$deletedCount) {
-            foreach ($records as $record) {
-                $snapshot = Arr::only($record->toArray(), [
-                    'job', 'product', 'designno', 'po', 'qty', 'proses', 'mesin',
-                    'operator', 'shift', 'tanggal', 'set', 'run', 'finish', 'break',
-                    'upspk', 'input', 'jtdrik', 'jtpcs', 'outputdrik', 'outputpcs',
-                ]);
-
-                ActivityLog::create([
-                    'proses_produksi_id' => $record->id,
-                    'user_id' => auth()->id() ?? 1,
-                    'field_name' => 'DELETED',
-                    'old_value' => json_encode($snapshot),
-                    'new_value' => null,
-                ]);
-
-                $record->delete();
-                $deletedCount++;
-            }
-        });
-
-        if ($request->wantsJson() || $request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => $deletedCount.' data berhasil dihapus.',
-            ]);
-        }
-
-        return back()->with('success', $deletedCount.' data berhasil dihapus.');
+    $valueRules = 'required';
+    if (in_array($request->field, $stringFields, true)) {
+        $valueRules = 'nullable|string';
+    } else {
+        $valueRules = 'required|numeric';
     }
 
-    public function inlineUpdate(Request $request)
-    {
-        $allowedFields = ['input', 'jtdrik', 'jtpcs', 'upspk', 'shift', 'operator', 'set', 'run', 'finish', 'tanggal', 'qty', 'mesin'];
-        $stringFields = ['operator', 'set', 'run', 'finish', 'tanggal', 'mesin'];
+    $request->validate([
+        'id' => 'required|integer|exists:proses_produksis,id',
+        'field' => 'required|string|in:'.implode(',', $allowedFields),
+        'value' => $valueRules,
+    ]);
 
-        $valueRules = 'required';
-        if (in_array($request->field, $stringFields, true)) {
-            $valueRules = 'nullable|string';
-        } else {
-            $valueRules = 'required|numeric';
+    $record = ProsesProduksi::findOrFail($request->id);
+    $field = $request->field;
+    $value = $request->input('value');
+    $prosesName = strtolower((string) ($record->proses ?? ''));
+    $saveField = $field;
+
+    // Custom Validation: Tanggal
+    if ($field === 'tanggal') {
+        try {
+            Carbon::parse($value);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Format Tanggal tidak valid.',
+            ], 422);
         }
+    }
 
-        $request->validate([
-            'id' => 'required|integer|exists:proses_produksis,id',
-            'field' => 'required|string|in:'.implode(',', $allowedFields),
-            'value' => $valueRules,
-        ]);
-
-        $record = ProsesProduksi::findOrFail($request->id);
-        $field = $request->field;
-        $value = $request->input('value');
-        $prosesName = strtolower((string) ($record->proses ?? ''));
-        $saveField = $field;
-
-        // Custom Validation: Tanggal
-        if ($field === 'tanggal') {
+    // Custom Validation: Set, Run, Finish
+    if (in_array($field, ['set', 'run', 'finish'], true)) {
+        $parsedVal = null;
+        if (! empty($value) && $value !== '-') {
             try {
-                Carbon::parse($value);
+                $parsedVal = Carbon::parse($value);
             } catch (\Exception $e) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Format Tanggal tidak valid.',
+                    'message' => 'Format waktu tidak valid.',
                 ], 422);
             }
         }
 
-        // Custom Validation: Set, Run, Finish
-        if (in_array($field, ['set', 'run', 'finish'], true)) {
-            $parsedVal = null;
-            if (! empty($value) && $value !== '-') {
-                try {
-                    $parsedVal = Carbon::parse($value);
-                } catch (\Exception $e) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Format waktu tidak valid.',
-                    ], 422);
-                }
-            }
+        $existingSet = ! empty($record->set) && $record->set !== '-' ? Carbon::parse($record->set) : null;
+        $existingRun = ! empty($record->run) && $record->run !== '-' ? Carbon::parse($record->run) : null;
+        $existingFinish = ! empty($record->finish) && $record->finish !== '-' ? Carbon::parse($record->finish) : null;
 
-            $existingSet = ! empty($record->set) && $record->set !== '-' ? Carbon::parse($record->set) : null;
-            $existingRun = ! empty($record->run) && $record->run !== '-' ? Carbon::parse($record->run) : null;
-            $existingFinish = ! empty($record->finish) && $record->finish !== '-' ? Carbon::parse($record->finish) : null;
-
-            if ($field === 'set' && $parsedVal === null) {
-                if ($existingRun === null) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Set dan Run tidak boleh keduanya kosong. Minimal salah satu wajib diisi.',
-                    ], 422);
-                }
-            }
-
-            if ($field === 'run' && $parsedVal === null) {
-                if ($existingSet === null) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Set dan Run tidak boleh keduanya kosong. Minimal salah satu wajib diisi.',
-                    ], 422);
-                }
-            }
-
-            if ($field === 'set' && $parsedVal !== null) {
-                if ($existingRun !== null && $parsedVal->greaterThan($existingRun)) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Nilai Set tidak boleh lebih besar dari Run ('.$existingRun->format('d-m-Y H:i').').',
-                    ], 422);
-                }
-                if ($existingFinish !== null && $parsedVal->greaterThan($existingFinish)) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Nilai Set tidak boleh lebih besar dari Finish ('.$existingFinish->format('d-m-Y H:i').').',
-                    ], 422);
-                }
-            }
-
-            if ($field === 'run' && $parsedVal !== null) {
-                if ($existingSet !== null && $parsedVal->lessThan($existingSet)) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Nilai Run tidak boleh lebih kecil dari Set ('.$existingSet->format('d-m-Y H:i').').',
-                    ], 422);
-                }
-                if ($existingFinish !== null && $parsedVal->greaterThan($existingFinish)) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Nilai Run tidak boleh lebih besar dari Finish ('.$existingFinish->format('d-m-Y H:i').').',
-                    ], 422);
-                }
-            }
-
-            if ($field === 'finish' && $parsedVal !== null) {
-                if ($existingSet !== null && $parsedVal->lessThan($existingSet)) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Nilai Finish tidak boleh lebih kecil dari Set ('.$existingSet->format('d-m-Y H:i').').',
-                    ], 422);
-                }
-                if ($existingRun !== null && $parsedVal->lessThan($existingRun)) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Nilai Finish tidak boleh lebih kecil dari Run ('.$existingRun->format('d-m-Y H:i').').',
-                    ], 422);
-                }
-            }
-        }
-
-        // === PERBAIKAN 1: JT Drik diblok untuk LEM & SORTPACKING ===
-        if ($field === 'jtdrik' && in_array($prosesName, ['lem', 'sortpacking', 'lem setengah jadi', 'sortir lem'], true)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Kolom JT Drik untuk proses LEM dan SORTPACKING tidak dapat diinput secara inline.',
-            ], 422);
-        }
-
-        if ($field === 'jtpcs' && ! in_array($prosesName, ['lem', 'sortpacking', 'lem setengah jadi', 'sortir lem'], true)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Kolom JT PCS hanya dapat diubah untuk proses LEM, SORTIR LEM, LEM SETENGAH JADI dan SORTPACKING.',
-            ], 422);
-        }
-
-        // === PERBAIKAN 2: HAPUS pengalihan jtpcs -> input untuk proses LEM ===
-        // (blok "if ($prosesName === 'lem' && $field === 'jtpcs') { $saveField = 'input'; }" DIHAPUS)
-
-        // Validation: JT Drik cannot be greater than Input
-        if ($prosesName !== 'lem' && ! in_array($field, $stringFields, true)) {
-            $numericValue = (float) $value;
-            if ($field === 'jtdrik' && $numericValue > $record->input) {
+        if ($field === 'set' && $parsedVal === null) {
+            if ($existingRun === null) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Kolom JT Drik tidak boleh lebih besar dari Input.',
+                    'message' => 'Set dan Run tidak boleh keduanya kosong. Minimal salah satu wajib diisi.',
                 ], 422);
             }
-            if ($field === 'input' && $record->jtdrik > $numericValue) {
+        }
+
+        if ($field === 'run' && $parsedVal === null) {
+            if ($existingSet === null) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Input tidak boleh lebih kecil dari JT Drik.',
+                    'message' => 'Set dan Run tidak boleh keduanya kosong. Minimal salah satu wajib diisi.',
                 ], 422);
             }
         }
 
-        $oldValue = $record->{$saveField};
-
-        $formattedNewValue = in_array($saveField, $stringFields, true)
-            ? (empty($value) || $value === '-' ? null : $value)
-            : (float) $value;
-
-        DB::transaction(function () use ($record, $saveField, $formattedNewValue, $oldValue) {
-            $record->{$saveField} = $formattedNewValue;
-            $record->save();
-
-            if ($oldValue != $formattedNewValue && ! is_null($oldValue)) {
-                ActivityLog::create([
-                    'proses_produksi_id' => $record->id,
-                    'user_id' => auth()->id() ?? 1,
-                    'field_name' => $saveField,
-                    'old_value' => $oldValue,
-                    'new_value' => $formattedNewValue,
-                ]);
+        if ($field === 'set' && $parsedVal !== null) {
+            if ($existingRun !== null && $parsedVal->greaterThan($existingRun)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Nilai Set tidak boleh lebih besar dari Run ('.$existingRun->format('d-m-Y H:i').').',
+                ], 422);
             }
-        });
-
-        $this->calculateDerivedValues($record);
-
-        $totalJam = 0;
-        if (! empty($record->finish) && (! empty($record->set) || ! empty($record->run))) {
-            $waktuMulai = Carbon::parse(! empty($record->set) ? $record->set : $record->run);
-            $waktuFinish = Carbon::parse($record->finish);
-            $selisihMenit = $waktuMulai->diffInMinutes($waktuFinish);
-            $totalJam = $selisihMenit / 60;
-            if (strtoupper($record->break) === 'TRUE' || $record->break == 1) {
-                $totalJam -= 1;
+            if ($existingFinish !== null && $parsedVal->greaterThan($existingFinish)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Nilai Set tidak boleh lebih besar dari Finish ('.$existingFinish->format('d-m-Y H:i').').',
+                ], 422);
             }
         }
-        $record->totaljam = max(0, round($totalJam, 2));
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Data berhasil diperbarui.',
-            'value' => in_array($field, $stringFields) ? $value : number_format((float) $value, 0, ',', '.'),
-            'values' => [
-                'input' => (float) $record->input,
-                'jtdrik' => (float) $record->jtdrik,
-                'jtpcs' => (float) $record->jtpcs,
-                'upspk' => (float) $record->upspk,
-                'shift' => (float) $record->shift,
-                'qty' => (float) $record->qty,
-                'operator' => $record->operator,
-                'mesin' => $record->mesin,
-                'product' => $record->product,
-                'tanggal' => $record->tanggal ? Carbon::parse($record->tanggal)->format('Y-m-d') : null,
-                'set' => $record->set,
-                'run' => $record->run,
-                'finish' => $record->finish,
-                'totaljam' => (float) $record->totaljam,
-                'outputdrik' => (float) $record->outputdrik,
-                'outputpcs' => (float) $record->outputpcs,
-                'total_pengerjaan_drik' => (float) $record->total_pengerjaan_drik,
-                'total_pengerjaan_pcs' => (float) $record->total_pengerjaan_pcs,
-            ],
-        ]);
+        if ($field === 'run' && $parsedVal !== null) {
+            if ($existingSet !== null && $parsedVal->lessThan($existingSet)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Nilai Run tidak boleh lebih kecil dari Set ('.$existingSet->format('d-m-Y H:i').').',
+                ], 422);
+            }
+            if ($existingFinish !== null && $parsedVal->greaterThan($existingFinish)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Nilai Run tidak boleh lebih besar dari Finish ('.$existingFinish->format('d-m-Y H:i').').',
+                ], 422);
+            }
+        }
+
+        if ($field === 'finish' && $parsedVal !== null) {
+            if ($existingSet !== null && $parsedVal->lessThan($existingSet)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Nilai Finish tidak boleh lebih kecil dari Set ('.$existingSet->format('d-m-Y H:i').').',
+                ], 422);
+            }
+            if ($existingRun !== null && $parsedVal->lessThan($existingRun)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Nilai Finish tidak boleh lebih kecil dari Run ('.$existingRun->format('d-m-Y H:i').').',
+                ], 422);
+            }
+        }
     }
 
+    // === PERBAIKAN 1: JT Drik diblok untuk LEM & SORTPACKING ===
+    if ($field === 'jtdrik' && in_array($prosesName, ['lem', 'sortpacking','lem setengah jadi','sortir lem'], true)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Kolom JT Drik untuk proses LEM dan SORTPACKING tidak dapat diinput secara inline.',
+        ], 422);
+    }
+
+    if ($field === 'jtpcs' && ! in_array($prosesName, ['lem', 'sortpacking','lem setengah jadi','sortir lem'], true)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Kolom JT PCS hanya dapat diubah untuk proses LEM, SORTIR LEM, LEM SETENGAH JADI dan SORTPACKING.',
+        ], 422);
+    }
+
+    // === PERBAIKAN 2: HAPUS pengalihan jtpcs -> input untuk proses LEM ===
+    // (blok "if ($prosesName === 'lem' && $field === 'jtpcs') { $saveField = 'input'; }" DIHAPUS)
+
+    // Validation: JT Drik cannot be greater than Input
+    if ($prosesName !== 'lem' && ! in_array($field, $stringFields, true)) {
+        $numericValue = (float) $value;
+        if ($field === 'jtdrik' && $numericValue > $record->input) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kolom JT Drik tidak boleh lebih besar dari Input.',
+            ], 422);
+        }
+        if ($field === 'input' && $record->jtdrik > $numericValue) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Input tidak boleh lebih kecil dari JT Drik.',
+            ], 422);
+        }
+    }
+
+    $oldValue = $record->{$saveField};
+
+    $formattedNewValue = in_array($saveField, $stringFields, true)
+        ? (empty($value) || $value === '-' ? null : $value)
+        : (float) $value;
+
+    DB::transaction(function () use ($record, $saveField, $formattedNewValue, $oldValue) {
+        $record->{$saveField} = $formattedNewValue;
+        $record->save();
+
+        if ($oldValue != $formattedNewValue && ! is_null($oldValue)) {
+            ActivityLog::create([
+                'proses_produksi_id' => $record->id,
+                'user_id' => auth()->id() ?? 1,
+                'field_name' => $saveField,
+                'old_value' => $oldValue,
+                'new_value' => $formattedNewValue,
+            ]);
+        }
+    });
+
+    $this->calculateDerivedValues($record);
+
+    $totalJam = 0;
+    if (! empty($record->finish) && (! empty($record->set) || ! empty($record->run))) {
+        $waktuMulai = Carbon::parse(! empty($record->set) ? $record->set : $record->run);
+        $waktuFinish = Carbon::parse($record->finish);
+        $selisihMenit = $waktuMulai->diffInMinutes($waktuFinish);
+        $totalJam = $selisihMenit / 60;
+        if (strtoupper($record->break) === 'TRUE' || $record->break == 1) {
+            $totalJam -= 1;
+        }
+    }
+    $record->totaljam = max(0, round($totalJam, 2));
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Data berhasil diperbarui.',
+        'value' => in_array($field, $stringFields) ? $value : number_format((float) $value, 0, ',', '.'),
+        'values' => [
+            'input' => (float) $record->input,
+            'jtdrik' => (float) $record->jtdrik,
+            'jtpcs' => (float) $record->jtpcs,
+            'upspk' => (float) $record->upspk,
+            'shift' => (float) $record->shift,
+            'qty' => (float) $record->qty,
+            'operator' => $record->operator,
+            'mesin' => $record->mesin,
+            'product' => $record->product,
+            'tanggal' => $record->tanggal ? Carbon::parse($record->tanggal)->format('Y-m-d') : null,
+            'set' => $record->set,
+            'run' => $record->run,
+            'finish' => $record->finish,
+            'totaljam' => (float) $record->totaljam,
+            'outputdrik' => (float) $record->outputdrik,
+            'outputpcs' => (float) $record->outputpcs,
+            'total_pengerjaan_drik' => (float) $record->total_pengerjaan_drik,
+            'total_pengerjaan_pcs' => (float) $record->total_pengerjaan_pcs,
+        ],
+    ]);
+}
     public function getJobData($job_id)
     {
         // Menggunakan model Proses_Produksi untuk mencari berdasarkan kolom 'job'
@@ -1513,7 +1707,7 @@ class SpreadsheetController extends Controller
             'TOTAL JAM SORTPACKING', 'OUTPUT SORTIR', 'JT SORTIR', 'OUTPUT PACKING',
         ];
 
-        $spreadsheet = new Spreadsheet;
+        $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Summary Production');
         $sheet->fromArray($headers, null, 'A1');
@@ -1595,7 +1789,7 @@ class SpreadsheetController extends Controller
             'UPSPK', 'INPUT', 'JTDRIK', 'JTPCS', 'OUTPUTDRIK', 'OUTPUTPCS',
         ];
 
-        $spreadsheet = new Spreadsheet;
+        $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Mutasi Production');
         $sheet->fromArray($headers, null, 'A1');

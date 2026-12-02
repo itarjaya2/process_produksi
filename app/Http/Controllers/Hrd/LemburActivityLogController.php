@@ -20,10 +20,12 @@ class LemburActivityLogController extends Controller
         ]);
 
         $user = $request->user();
+        $isHrd = strtoupper(trim((string) $user?->departement)) === 'HRGA'
+        || $user?->roles === 'manager';
         $query = LemburActivityLog::query()->with('user');
 
         // HRD melihat semua log; pengguna lain hanya melihat log departemennya.
-        if (strtoupper(trim((string) $user?->departement)) !== 'HRGA') {
+        if (!$isHrd) {
             $department = strtoupper(trim((string) $user?->departement));
             if ($department === '') {
                 $query->whereRaw('1 = 0');

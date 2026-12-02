@@ -14,50 +14,50 @@
 
         .training-toolbar-icon {
             display: inline-flex;
-            width: 42px;
-            height: 42px;
-            flex: 0 0 42px;
+            width: 36px;
+            height: 36px;
+            flex: 0 0 36px;
             align-items: center;
             justify-content: center;
             border-radius: 10px;
-            background: #f1f1ff;
-            color: #696cff;
-            font-size: 21px;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            font-size: 18px;
         }
 
         .training-toolbar-title {
-            color: #434455;
-            font-size: 16px;
+            color: var(--bs-body-color);
+            font-size: 14px;
             font-weight: 700;
-            line-height: 1.25;
+            line-height: 1.3;
         }
 
         .training-count {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 4px 8px;
-            border: 1px solid #e7e8ff;
+            padding: 2px 7px;
+            border: 1px solid var(--bs-primary-border-subtle);
             border-radius: 5px;
-            background: #f1f1ff;
-            color: #696cff;
-            font-size: 11px;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            font-size: 10px;
             font-weight: 600;
             white-space: nowrap;
         }
 
         /* ---------- Card ---------- */
         .training-card {
-            border: 1px solid #e4e6e8;
+            border: 1px solid var(--bs-border-color);
             border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(50, 50, 93, .04);
+            box-shadow: var(--bs-box-shadow-sm);
         }
 
         /* ---------- Filter ---------- */
         .training-toolbar .form-control:focus,
         .training-form .form-control:focus {
-            border-color: #696cff;
-            box-shadow: 0 0 0 .2rem rgba(105, 108, 255, .12);
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 var(--bs-focus-ring-width) var(--bs-primary-bg-subtle);
         }
 
         /* ---------- Table ---------- */
@@ -65,24 +65,33 @@
             position: sticky;
             top: 0;
             z-index: 1;
-            padding: 12px 16px;
-            border-bottom: 1px solid #e9eaee;
-            background: #f8f8fb;
-            color: #a1acb8;
-            font-size: 11px;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--bs-border-color);
+            background: var(--bs-body-bg);
+            color: var(--bs-secondary-color);
+            font-size: 10px;
             font-weight: 700;
-            letter-spacing: .65px;
+            letter-spacing: .5px;
             text-transform: uppercase;
             white-space: nowrap;
             vertical-align: middle;
         }
 
         .training-table > tbody > tr > td {
-            padding: 13px 16px;
-            border-bottom: 1px solid #f2f3f5;
-            color: #5d5f6e;
-            font-size: 13px;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--bs-border-color);
+            color: var(--bs-body-color);
+            font-size: 11px;
+            line-height: 1.35;
             vertical-align: middle;
+        }
+
+        .training-table > tbody > tr > td:not([colspan]) {
+            white-space: nowrap;
+        }
+
+        .training-table .btn {
+            font-size: 11px;
         }
 
         .training-table > tbody > tr:last-child > td {
@@ -94,33 +103,33 @@
         }
 
         .training-table > tbody > tr:hover {
-            background: #f8f8fc;
+            background: var(--bs-tertiary-bg);
         }
 
         .training-name {
-            color: #32334a;
+            color: var(--bs-body-color);
             font-weight: 600;
             line-height: 1.3;
         }
 
         .training-note {
-            max-width: 300px;
+            max-width: 240px;
             margin-top: 2px;
             overflow: hidden;
-            color: #a1acb8;
-            font-size: 12px;
+            color: var(--bs-secondary-color);
+            font-size: 11px;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
 
         .training-theme-badge {
             display: inline-block;
-            padding: 4px 8px;
-            border: 1px solid #e7e8ff;
+            padding: 2px 7px;
+            border: 1px solid var(--bs-primary-border-subtle);
             border-radius: 5px;
-            background: #f1f1ff;
-            color: #696cff;
-            font-size: 11px;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            font-size: 10px;
             font-weight: 600;
         }
 
@@ -128,14 +137,46 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 36px;
-            height: 36px;
+            width: 32px;
+            height: 32px;
             padding: 0;
         }
 
         .training-toolbar {
-            padding: 18px 20px;
-            background: #fff;
+            padding: 12px 14px;
+            background: var(--bs-paper-bg);
+        }
+
+        .training-page-header {
+            margin-bottom: 1rem !important;
+        }
+
+        .training-page-header h4 {
+            font-size: 20px;
+            line-height: 1.3;
+        }
+
+        .training-page-header p {
+            font-size: 12px;
+        }
+
+        .training-page-header > .btn,
+        .training-active-filter .btn {
+            font-size: 12px;
+        }
+
+        .training-toolbar small.text-muted {
+            font-size: 11px;
+        }
+
+        .training-toolbar .form-control,
+        .training-toolbar .btn {
+            min-height: 32px;
+            font-size: 12px;
+        }
+
+        .hrd-training-page .pagination .page-link {
+            font-size: 11px;
         }
 
         .training-search {
@@ -144,41 +185,41 @@
 
         .training-participant-count {
             display: inline-flex;
-            min-width: 32px;
-            min-height: 28px;
+            min-width: 28px;
+            min-height: 24px;
             align-items: center;
             justify-content: center;
-            padding: 3px 8px;
+            padding: 2px 7px;
             border-radius: 6px;
-            background: #f1f1ff;
-            color: #696cff;
-            font-size: 12px;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            font-size: 11px;
             font-weight: 700;
         }
 
         .training-empty-icon {
             display: inline-flex;
-            width: 52px;
-            height: 52px;
+            width: 42px;
+            height: 42px;
             align-items: center;
             justify-content: center;
-            margin-bottom: 12px;
+            margin-bottom: 8px;
             border-radius: 14px;
-            background: #f1f1ff;
-            color: #696cff;
-            font-size: 25px;
+            background: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary);
+            font-size: 21px;
         }
 
         .hrd-success-alert {
-            border: 1px solid #c3e6cb;
-            background: #f0faf4;
-            color: #218838;
+            border: 1px solid var(--bs-success-border-subtle);
+            background: var(--bs-success-bg-subtle);
+            color: var(--bs-success-text-emphasis);
         }
 
         .hrd-error-alert {
-            border: 1px solid #f1c1c5;
-            background: #fff5f5;
-            color: #a9323e;
+            border: 1px solid var(--bs-danger-border-subtle);
+            background: var(--bs-danger-bg-subtle);
+            color: var(--bs-danger-text-emphasis);
         }
 
         .training-participant-list {
@@ -188,9 +229,9 @@
             max-height: 300px;
             overflow-y: auto;
             padding: 8px;
-            border: 1px solid #d9dee5;
+            border: 1px solid var(--bs-border-color);
             border-radius: 8px;
-            background: #f8f9fb;
+            background: var(--bs-body-bg);
         }
 
         .training-participant-option {
@@ -201,20 +242,20 @@
             gap: 10px;
             margin: 0;
             padding: 9px 12px;
-            border: 1px solid #e9ebf0;
+            border: 1px solid var(--bs-border-color);
             border-radius: 6px;
-            background: #fff;
+            background: var(--bs-paper-bg);
             cursor: pointer;
             transition: border-color .12s ease, background .12s ease;
         }
 
         .training-participant-option.is-selected {
-            border-color: #aaaaff;
-            background: #f6f6ff;
+            border-color: var(--bs-primary-border-subtle);
+            background: var(--bs-primary-bg-subtle);
         }
 
         .training-participant-option:hover {
-            border-color: #c8c9ff;
+            border-color: var(--bs-primary-border-subtle);
         }
 
         .training-participant-option .form-check-input {
@@ -254,7 +295,7 @@
             align-items: center;
             gap: 10px;
             margin-bottom: 12px;
-            color: #696cff;
+            color: var(--bs-primary);
             font-size: 11px;
             font-weight: 700;
             letter-spacing: .7px;
@@ -264,7 +305,7 @@
         .training-section-title::after {
             flex: 1;
             height: 1px;
-            background: #e9eaee;
+            background: var(--bs-border-color);
             content: "";
         }
 
@@ -294,18 +335,24 @@
         }
     </style>
 
-    <div class="container-xxl flex-grow-1 container-p-y">
+    <div class="container-xxl flex-grow-1 container-p-y hrd-training-page">
         {{-- ===== Header ===== --}}
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+        <div class="training-page-header d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
             <div>
-                <div class="small text-muted mb-1">HRD <span class="mx-1">/</span> Training</div>
-                <h4 class="fw-bold mb-1">Manajemen Training</h4>
+                <h4 class="fw-bold mb-1">
+                    <i class="bx bx-book-open me-2 text-primary" aria-hidden="true"></i>Manajemen Training
+                </h4>
                 <p class="text-muted mb-0">Kelola dan pantau program pelatihan karyawan.</p>
             </div>
             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#trainingModal">
                 <i class="bx bx-plus me-1" aria-hidden="true"></i>Tambah Training
             </button>
         </div>
+
+        @include('role.hrd.partials.employee-navigation', [
+            'activeSection' => 'training',
+            'activeEmployeeType' => null,
+        ])
 
         {{-- ===== Alerts ===== --}}
         @if (session('success'))
@@ -325,7 +372,7 @@
 
         {{-- ===== Active filter ===== --}}
         @if (request('search'))
-            <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+            <div class="training-active-filter d-flex align-items-center gap-2 flex-wrap mb-3">
                 <small class="text-muted">Hasil pencarian:</small>
                 <span class="badge bg-label-primary">{{ request('search') }}</span>
                 <a href="{{ route('training.index') }}" class="btn btn-sm btn-label-secondary">
@@ -446,7 +493,8 @@
                                                 data-silabus-url="{{ $training->silabus ? \Illuminate\Support\Facades\Storage::disk('public')->url($training->silabus) : '' }}"
                                                 data-sertifikat="{{ $training->sertifikat }}"
                                                 data-keterangan="{{ $training->keterangan }}"
-                                                data-participants="{{ $training->participants->pluck('karyawanstaff_id')->implode(',') }}"
+                                                data-staff-participants="{{ $training->participants->pluck('karyawanstaff_id')->filter()->implode(',') }}"
+                                                data-employee-participants="{{ $training->participants->pluck('karyawan_id')->filter()->implode(',') }}"
                                                 aria-label="Ubah {{ $training->nama_pelatihan }}">
                                                 <span class="material-symbols-outlined" style="font-size:17px">edit</span>
                                             </button>
@@ -464,7 +512,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="py-5 text-center">
+                                    <td colspan="8" class="py-4 text-center">
                                         <span class="training-empty-icon" aria-hidden="true">
                                             <i class="bx bx-book-open"></i>
                                         </span>
@@ -489,8 +537,8 @@
                 </div>
 
                 @if ($trainings->total() > 0)
-                    <div class="px-4 py-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
-                        <small class="text-muted">
+                    <div class="px-3 py-2 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <small class="text-muted" style="font-size:11px">
                             Menampilkan {{ $trainings->firstItem() }}–{{ $trainings->lastItem() }}
                             dari {{ $trainings->total() }} data training
                         </small>
@@ -614,7 +662,7 @@
                                             <span class="training-participant-details">
                                                 <span class="training-participant-name fw-semibold">{{ $karyawanstaff->nama }}</span>
                                                 <span class="training-participant-meta small text-muted">
-                                                    {{ $karyawanstaff->npk ?: 'Tanpa NPK' }}
+                                                    Staff · {{ $karyawanstaff->npk ?: 'Tanpa NPK' }}
                                                     @if ($karyawanstaff->departement)
                                                         · {{ $karyawanstaff->departement }}
                                                     @endif
@@ -622,10 +670,29 @@
                                             </span>
                                         </label>
                                     @endforeach
+                                    @foreach ($karyawans as $karyawan)
+                                        <label class="training-participant-option"
+                                            data-search="{{ \Illuminate\Support\Str::lower(implode(' ', array_filter([$karyawan->nama, $karyawan->npk, $karyawan->departement]))) }}">
+                                            <input class="form-check-input mt-1" type="checkbox" name="karyawan_ids[]"
+                                                value="{{ $karyawan->id }}"
+                                                @checked(in_array((string) $karyawan->id, (array) old('karyawan_ids', []), true))>
+                                            <span class="training-participant-details">
+                                                <span class="training-participant-name fw-semibold">{{ $karyawan->nama }}</span>
+                                                <span class="training-participant-meta small text-muted">
+                                                    Non Staff · {{ $karyawan->npk ?: 'Tanpa NPK' }}
+                                                    @if ($karyawan->departement)
+                                                        · {{ $karyawan->departement }}
+                                                    @endif
+                                                </span>
+                                            </span>
+                                        </label>
+                                    @endforeach
                                 </div>
-                                <small class="form-text">Pilih peserta yang mengikuti training ini.</small>
+                                <small class="form-text">
+                                    Daftar hanya menampilkan karyawan berstatus aktif. Riwayat peserta yang sudah nonaktif tetap dipertahankan.
+                                </small>
                                 <small id="trainingParticipantEditNote" class="form-text text-warning d-none">
-                                    Menghapus peserta saat edit juga akan menghapus isian training peserta tersebut.
+                                    Menghapus peserta aktif saat edit juga akan menghapus isian training peserta tersebut.
                                 </small>
                             </div>
                         </div>
@@ -705,7 +772,7 @@
         });
 
         const trainingParticipantCheckboxes = Array.from(
-            document.querySelectorAll('#trainingParticipantList input[name="karyawanstaff_ids[]"]')
+            document.querySelectorAll('#trainingParticipantList input[name="karyawanstaff_ids[]"], #trainingParticipantList input[name="karyawan_ids[]"]')
         );
         const trainingParticipantCount = document.getElementById('trainingParticipantCount');
 
@@ -720,10 +787,13 @@
             });
         }
 
-        function setTrainingParticipants(participantIds) {
-            const selectedIds = new Set(participantIds.map(String));
+        function setTrainingParticipants(staffIds, employeeIds) {
+            const selectedStaffIds = new Set(staffIds.map(String));
+            const selectedEmployeeIds = new Set(employeeIds.map(String));
             trainingParticipantCheckboxes.forEach(function (checkbox) {
-                checkbox.checked = selectedIds.has(checkbox.value);
+                checkbox.checked = checkbox.name === 'karyawanstaff_ids[]'
+                    ? selectedStaffIds.has(checkbox.value)
+                    : selectedEmployeeIds.has(checkbox.value);
             });
             updateTrainingParticipantCount();
         }
@@ -753,7 +823,7 @@
                 document.querySelectorAll('.training-participant-option').forEach(function (option) {
                     option.hidden = false;
                 });
-                setTrainingParticipants([]);
+                setTrainingParticipants([], []);
                 trainingForm.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]), select, textarea')
                     .forEach(function (field) {
                         if (field.type !== 'file') {
@@ -785,7 +855,10 @@
                 document.querySelectorAll('.training-participant-option').forEach(function (option) {
                     option.hidden = false;
                 });
-                setTrainingParticipants(button.dataset.participants.split(',').filter(Boolean));
+                setTrainingParticipants(
+                    button.dataset.staffParticipants.split(',').filter(Boolean),
+                    button.dataset.employeeParticipants.split(',').filter(Boolean)
+                );
                 trainingModalLabel.textContent = 'Ubah Training';
             });
         });
@@ -816,13 +889,19 @@
                     const editButton = document.querySelector('.js-edit-training[data-id="' + editTrainingId + '"]');
                     if (editButton) {
                         editButton.click();
-                        setTrainingParticipants(@json((array) old('karyawanstaff_ids', [])));
+                        setTrainingParticipants(
+                            @json((array) old('karyawanstaff_ids', [])),
+                            @json((array) old('karyawan_ids', []))
+                        );
                         @if ($errors->has('silabus'))
                             setTrainingSilabus(editButton.dataset.silabusUrl, true);
                         @endif
                     }
                 @else
-                    setTrainingParticipants(@json((array) old('karyawanstaff_ids', [])));
+                    setTrainingParticipants(
+                        @json((array) old('karyawanstaff_ids', [])),
+                        @json((array) old('karyawan_ids', []))
+                    );
                 @endif
                 bootstrap.Modal.getOrCreateInstance(trainingModalEl).show();
             });

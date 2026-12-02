@@ -34,7 +34,12 @@
         };
 
         // HRD bebas memilih tanggal; selain HRD minimal H-1 (kemarin).
-        $isHrd = auth()->user() && strtoupper(trim((string) auth()->user()->departement)) === 'HRGA';
+        $currentUser = auth()->user();
+        $isHrd = $currentUser
+                && (
+                    strtoupper(trim((string) $currentUser->departement)) === 'HRGA'
+                    || $currentUser->roles === 'manager'
+                );
         // HRD melihat semua karyawan; user lain hanya melihat karyawan satu departemen.
         $employeeOptions = collect($karyawans ?? []);
         if (!$isHrd) {
@@ -125,8 +130,9 @@
 
                     <datalist id="employee-options">
                         @foreach ($employeeOptions as $employee)
-                            <option value="{{ $employee->nama }}"
-                                label="NPK: {{ $employee->npk ?: 'Belum tersedia' }}"
+                            <option value="{{ $employee->npk }}"
+                                label="{{ $employee->nama }}"
+                                data-nama="{{ $employee->nama }}"
                                 data-npk="{{ $employee->npk }}"
                                 data-departemen="{{ $employee->departement }}" data-jabatan="{{ $employee->jabatan }}"></option>
                         @endforeach
@@ -159,36 +165,42 @@
                                 </div>
                                 <div class="lembur-row-body">
                                     <div class="row g-2">
+                                        {{-- nama dan npk --}}
+                                        <div class="col-6 col-md-3 col-xl-2">
+                                            <label for="npk-{{ $index }}" class="form-label">NPK</label>
+                                            <input id="npk-{{ $index }}" type="text" name="npk[]"
+                                                list="employee-options"
+                                                class="form-control employee-npk-search lembur-readonly @error('npk.'.$index) is-invalid @enderror"
+                                                value="{{ $npks[$index] ?? '' }}" placeholder="Cari NPK karyawan"
+                                                autocomplete="off" required
+                                                >
+                                         <small class="text-danger employee-name-error" style="display: none;">Karyawan tidak ditemukan segera hubungi HRD</small>
+                                        </div>
                                         <div class="col-12 col-md-6 col-xl-2">
                                             <label for="nama-{{ $index }}" class="form-label">
                                                 Nama Karyawan <span class="text-danger">*</span>
                                             </label>
                                         <input id="nama-{{ $index }}" type="text" name="namakaryawan[]"
-                                            list="employee-options"
                                             class="form-control employee-name @error('namakaryawan.'.$index) is-invalid @enderror"
-                                            value="{{ $names[$index] ?? '' }}" placeholder="Cari nama karyawan"
-                                            autocomplete="off" required>
+                                            value="{{ $names[$index] ?? '' }}" placeholder="Otomatis dari NPK" readonly
+                                            required>
                                            
                                         </div>
+
+
                                         <div class="col-6 col-md-3 col-xl-2">
                                             <label for="departement-{{ $index }}" class="form-label">Departemen</label>
                                             <input id="departement-{{ $index }}" type="text" name="departement[]"
                                                 class="form-control employee-department lembur-readonly" data-auto="1"
-                                                value="{{ $departments[$index] ?? '' }}" placeholder="Otomatis dari nama" readonly>
+                                                value="{{ $departments[$index] ?? '' }}" placeholder="Otomatis dari nama" readonly required>
                                         </div>
                                         <div class="col-6 col-md-3 col-xl-2">
                                             <label for="jabatan-{{ $index }}" class="form-label">Jabatan</label>
                                             <input id="jabatan-{{ $index }}" type="text" name="jabatan[]"
                                                 class="form-control employee-position lembur-readonly" data-auto="1"
-                                                value="{{ $positions[$index] ?? '' }}" placeholder="Otomatis dari nama" readonly>
+                                                value="{{ $positions[$index] ?? '' }}" placeholder="Otomatis dari nama" readonly required>
                                         </div>
-                                        <div class="col-6 col-md-3 col-xl-2">
-                                            <label for="npk-{{ $index }}" class="form-label">NPK</label>
-                                            <input id="npk-{{ $index }}" type="text" name="npk[]"
-                                                class="form-control employee-npk lembur-readonly @error('npk.'.$index) is-invalid @enderror"
-                                                value="{{ $npks[$index] ?? '' }}" placeholder="Otomatis dari nama" readonly>
-                                          
-                                        </div>
+                                        
                                         <div class="col-6 col-md-3 col-xl-2">
                                             <label for="mulai-{{ $index }}" class="form-label">
                                                 Mulai <span class="text-danger">*</span>
@@ -350,17 +362,24 @@
                 const row = input.closest('.employee-row');
                 const list = document.getElementById('employee-options');
                 if (!row || !list) { return; }
+
                 const keyword = input.value.trim().toLowerCase();
                 const match = Array.from(list.options)
                     .find((option) => option.value.trim().toLowerCase() === keyword);
-                const npk = $('.employee-npk', row);
+                const name = $('.employee-name', row);
+                const nameError = $('.employee-name-error', row);
                 if (!match) {
-                    if (npk) { npk.value = ''; }
+                    if (name) { name.value = ''; }
+                    if (nameError) { nameError.style.display = keyword ? 'block' : 'none'; }
+                    input.classList.toggle('is-invalid', keyword !== '');
                     return;
                 }
+                input.classList.remove('is-invalid');
+                if (nameError) { nameError.style.display = 'none'; }
+
                 const department = $('.employee-department', row);
                 const position = $('.employee-position', row);
-                if (npk) { npk.value = match.dataset.npk || ''; }
+                if (name) { name.value = match.dataset.nama || ''; }
                 if (department && (!department.value || department.dataset.auto === '1')) {
                     department.value = match.dataset.departemen || '';
                     department.dataset.auto = '1';
@@ -373,7 +392,7 @@
 
             if (rowsContainer) {
                 rowsContainer.addEventListener('input', (event) => {
-                    if (event.target.classList.contains('employee-name')) {
+                    if (event.target.classList.contains('employee-npk-search')) {
                         fillFromDirectory(event.target);
                         const row = event.target.closest('.employee-row');
                         if (row) { updateRowTitle(row, rows().indexOf(row) + 1); }
@@ -431,7 +450,7 @@
                     rowsContainer.appendChild(clone);
                     reindexRows();
                     computeRow(clone);
-                    $('.employee-name', clone).focus();
+                    $('.employee-npk-search', clone).focus();
                 });
             }
 

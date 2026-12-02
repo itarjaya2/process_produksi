@@ -1,13 +1,17 @@
 @extends('layouts.main')
 
 @section('main-content')
+    <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0" />
+ 
+    
     @php
-        $statusMeta = [
-            'Waiting' => ['label' => 'Waiting', 'pill' => 'status-warning', 'icon' => 'bx-time-five'],
-            'Waiting List' => ['label' => 'Waiting List', 'pill' => 'status-warning', 'icon' => 'bx-list-check'],
-            'Approve' => ['label' => 'Approve', 'pill' => 'status-success', 'icon' => 'bx-check-circle'],
-            'Revisi' => ['label' => 'Revision', 'pill' => 'status-info', 'icon' => 'bx-edit'],
-            'Declined' => ['label' => 'Decline', 'pill' => 'status-danger', 'icon' => 'bx-x-circle'],
+         $statusMeta = [
+            'Waiting' => ['label' => 'Waiting', 'pill' => 'status-warningw', 'icon' => 'error', 'iconColor' => 'text-warning'],
+            'Waiting List' => ['label' => 'Waiting List', 'pill' => 'status-warning', 'icon' => 'hourglass_top', 'iconColor' => 'text-primary'],
+            'Approve' => ['label' => 'Approve', 'pill' => 'status-success', 'icon' =>  'check_circle', 'iconColor' => 'text-success'],
+            'Revisi' => ['label' => 'Revision', 'pill' => 'status-info', 'icon' => 'edit', 'iconColor' => 'text-dark'],
+            'Declined' => ['label' => 'Decline', 'pill' => 'status-danger', 'icon' => 'cancel', 'iconColor' => 'text-danger'],
         ];
 
         $fmtDate = function ($value) {
@@ -20,7 +24,7 @@
                 return '—';
             }
 
-            return $date->format('d/m/y');
+            return $date->locale('id')->translatedFormat('d M y');
         };
         $isSunday = function ($value) {
             if (!$value) {
@@ -68,7 +72,11 @@
         // Alur approval: Waiting (pengaju/dept -> kadept) -> Waiting List (kadept -> HRD) -> Approve (HRD).
         // Kadept yang membuat lembur langsung masuk Waiting List (melewati Waiting).
         $currentUser = auth()->user();
-        $isHrd = $currentUser && strtoupper(trim((string) $currentUser->departement)) === 'HRGA';
+        $isHrd = $currentUser
+                && (
+                    strtoupper(trim((string) $currentUser->departement)) === 'HRGA'
+                    || $currentUser->roles === 'manager'
+                );
         $isKadept = $currentUser && $currentUser->roles === 'kadept' && !$isHrd;
         $isRequester = $currentUser && in_array($currentUser->roles, ['user', 'dept'], true);
 
@@ -190,12 +198,12 @@
                     class="btn btn-label-secondary" title="Lihat riwayat aktivitas">
                     <i class="bx bx-history me-1" aria-hidden="true"></i>Activity Log
                 </a>
-                @if (auth()->user() && (strtoupper(trim((string) auth()->user()->departement)) === 'HRGA' || auth()->user()->roles === 'kadept'))
+      
                     <a href="{{ route('newlemburstaff.export', request()->query()) }}"
                         class="btn btn-success" title="Export ke Excel">
                         <i class="bx bx-download me-1" aria-hidden="true"></i>Export
                     </a>
-                @endif
+                
                 <a href="{{ route('newlemburstaff.create') }}" class="btn btn-primary">
                     <i class="bx bx-plus me-1" aria-hidden="true"></i>Tambah Lembur
                 </a>
@@ -204,8 +212,8 @@
 
         @php
             $statCards = [
-                ['icon' => 'bx-file', 'tone' => 'is-violet', 'label' => 'Total Pengajuan', 'value' => $stats['pengajuan']],
-                ['icon' => 'bx-group', 'tone' => 'is-sky', 'label' => 'Baris Karyawan', 'value' => $stats['karyawan']],
+                ['icon' => 'bx-file', 'tone' => 'is-violet', 'label' => 'Total Group', 'value' => $stats['pengajuan']],
+                ['icon' => 'bx-group', 'tone' => 'is-sky', 'label' => 'Total Lembur', 'value' => $stats['karyawan']],
                 ['icon' => 'bx-time-five', 'tone' => 'is-amber', 'label' => 'Waiting', 'value' => $stats['waiting']],
                 ['icon' => 'bx-check-circle', 'tone' => 'is-green', 'label' => 'Approve', 'value' => $stats['approve']],
                 ['icon' => 'bx-x-circle', 'tone' => 'is-red', 'label' => 'Decline & Revision', 'value' => $stats['declined'] + ($stats['revisi'] ?? 0)],
@@ -377,17 +385,17 @@
                             <th scope="col">ID Group</th>
                             <th scope="col">NPK</th>
                             <th scope="col">Posisi</th>
-                            <th scope="col">Departemen</th>
+                            <th scope="col">Dept</th>
                             <th scope="col" class="text-center">Mulai</th>
                             <th scope="col" class="text-center">Istirahat</th>
                             <th scope="col" class="text-center">Berakhir</th>
                             <th scope="col" class="text-center">Total Jam</th>
-                            <th scope="col">Kategori Lembur</th>
-                            <th scope="col">Hasil Lembur</th>
+                            <th scope="col">Kategori</th>
+                            <th scope="col">Hasil</th>
                             <th scope="col" class="text-center">Unit</th>
                             <th scope="col">Keterangan</th>
                             <th scope="col">Pemberi Perintah</th>
-                            <th scope="col">Created By</th>
+                            <th scope="col">Created</th>
                             <th scope="col" class="text-center">Aksi</th>
                         </tr>
                     </thead>
@@ -422,7 +430,7 @@
                                         class="status-row-trigger" tabindex="0"
                                         aria-label="Klik baris untuk mengubah status {{ $employee['name'] }}"
                                         title="Klik baris untuk mengubah status"
-                                        data-url="{{ route('newlemburstaff.status', $employee['id']) }}"
+                                        data-url="{{ !empty($employee['id']) ? route('newlembur.status', $employee['id']) : '#' }}"
                                         data-status="{{ $allowedStatusOptions[0] }}"
                                         data-label="{{ $employee['name'] }}"
                                         data-code="#{{ str_pad($group['id'], 3, '0', STR_PAD_LEFT) }} · {{ $fmtDate($group['tanggal']) }}"
@@ -441,19 +449,23 @@
                                         @if ($canChangeStatus)
                                             <button type="button"
                                                 class="status-pill status-pill-button status-trigger {{ $meta['pill'] }}"
-                                                data-url="{{ route('newlemburstaff.status', $employee['id']) }}"
+                                                data-url="{{ !empty($employee['id']) ? route('newlembur.status', $employee['id']) : '#' }}"
                                                 data-status="{{ $allowedStatusOptions[0] }}"
                                                 data-label="{{ $employee['name'] }}"
                                                 data-code="#{{ str_pad($group['id'], 3, '0', STR_PAD_LEFT) }} · {{ $fmtDate($group['tanggal']) }}"
                                                 aria-label="Ubah status {{ $employee['name'] }} ({{ $meta['label'] }})"
                                                 title="Klik untuk mengubah status">
-                                                <span class="status-dot"></span>
+                                                <span class="material-symbols-outlined {{ $meta['iconColor'] }}">
+                                                {{ $meta['icon'] }} 
+                                                </span>
                                                 {{ $meta['label'] }}
                                                 <i class="bx bx-chevron-down status-change-icon" aria-hidden="true"></i>
                                             </button>
                                         @else
                                             <span class="status-pill {{ $meta['pill'] }}">
-                                                <span class="status-dot"></span>
+                                            <span class="material-symbols-outlined {{ $meta['iconColor'] }}">
+                                            {{ $meta['icon'] }}
+                                            </span>
                                                 {{ $meta['label'] }}
                                             </span>
                                         @endif
@@ -622,14 +634,16 @@
         .status-pill-button:focus-visible { outline: 2px solid #696cff; outline-offset: 2px; }
         .status-change-icon { font-size: 12px; }
         .status-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; display: inline-block; }
-        .status-warning { background: #fff5eb; color: #a85d16; }
+        .status-warningw {background: #fff0e9c2;  color: #edc202; }
+        .status-warning { background:#696cff0e;  color: #595bd4; }
         .status-warning .status-dot { background: #c47a32; }
         .status-success { background: #edf7ef; color: #347a45; }
         .status-success .status-dot { background: #4f8a5b; }
-        .status-info { background: #f1f1ff; color: #595bd4; }
+        .status-info { background: #f1f1ff; color: #141414; }
         .status-info .status-dot { background: #696cff; }
-        .status-danger { background: #fdecef; color: #c2414e; }
-        .status-danger .status-dot { background: #d9534f; }
+        .status-danger { background: #fdecef; color: #d1211b; }
+        .status-danger .status-dot { background: #d1211b; }
+        .status-pill .material-symbols-outlined {font-size: 13px;}
 
         .dept-pill { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
         .dept-0 { background: #eef0ff; color: #5d5fef; }

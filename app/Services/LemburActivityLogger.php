@@ -214,8 +214,7 @@ class LemburActivityLogger
             'employee_name' => $employee,
             'event_type' => $event,
             'user_id' => auth()->id(),
-            'changes' => $changes,
-            'created_at' => now(),
+            'changes' => json_encode($changes),
         ]);
     }
 }

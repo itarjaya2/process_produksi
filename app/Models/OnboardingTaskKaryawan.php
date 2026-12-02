@@ -12,6 +12,7 @@ class OnboardingTaskKaryawan extends Model
     protected $fillable = [
         'onboarding_task_id',
         'karyawanstaff_id',
+        'karyawan_id',
         'status',
     ];
 
@@ -23,5 +24,10 @@ class OnboardingTaskKaryawan extends Model
     public function karyawanstaff(): BelongsTo
     {
         return $this->belongsTo(Karyawanstaff::class);
+    }
+
+    public function karyawan(): BelongsTo
+    {
+        return $this->belongsTo(Karyawan::class);
     }
 }

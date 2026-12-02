@@ -5,30 +5,18 @@
 @section('main-content')
     <style>
         .employee-edit-page {
-            --edit-accent: #696cff;
-            --edit-accent-soft: #f1f1ff;
-            --edit-text: #434455;
-            --edit-muted: #8590a0;
-            --edit-border: #e9eaf2;
+            --edit-accent: var(--bs-primary);
+            --edit-accent-soft: var(--bs-primary-bg-subtle);
+            --edit-text: var(--bs-body-color);
+            --edit-muted: var(--bs-secondary-color);
+            --edit-border: var(--bs-border-color);
         }
 
         .employee-edit-hero {
             position: relative;
             overflow: hidden;
-            border: 1px solid #dfe3e8;
-            background: #fff;
-        }
-
-        .employee-edit-hero::after {
-            position: absolute;
-            top: -90px;
-            right: -35px;
-            width: 240px;
-            height: 240px;
-            border-radius: 50%;
-            background: rgba(105, 108, 255, .04);
-            content: "";
-            pointer-events: none;
+            border: 1px solid var(--bs-border-color);
+            background: var(--bs-paper-bg);
         }
 
         .employee-edit-hero-content {
@@ -38,20 +26,20 @@
 
         .employee-edit-avatar {
             display: flex;
-            width: 54px;
-            height: 54px;
-            flex: 0 0 54px;
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
             align-items: center;
             justify-content: center;
             border-radius: 14px;
             background: var(--edit-accent);
-            color: #fff;
+            color: var(--bs-white);
             font-size: 24px;
         }
 
         .employee-edit-name {
             color: var(--edit-text);
-            font-size: clamp(24px, 3.5vw, 32px);
+            font-size: 22px;
             font-weight: 700;
             line-height: 1.15;
             overflow-wrap: anywhere;
@@ -64,25 +52,25 @@
             padding: 5px 10px;
             border: 0;
             border-radius: 7px;
-            background: #f1f1ff;
-            color: #696cff;
+            background: var(--edit-accent-soft);
+            color: var(--edit-accent);
             font-size: 11px;
             font-weight: 600;
             line-height: 1.2;
         }
 
         .employee-edit-help {
-            color: #697a8d;
+            color: var(--edit-muted);
         }
 
         .personal-form-section {
-            padding-top: 20px;
-            border-top: 1px solid #e9eaf2;
+            padding-top: 8px;
+            border-top: 1px solid var(--edit-border);
         }
 
         .personal-form-section-title {
-            margin: 0 0 14px;
-            color: #434455;
+            margin: 0 0 4px;
+            color: var(--edit-text);
             font-size: 13px;
             font-weight: 700;
         }
@@ -90,25 +78,25 @@
         .profile-editor-accordion {
             --bs-accordion-border-color: var(--edit-border);
             --bs-accordion-border-radius: 12px;
-            --bs-accordion-btn-focus-box-shadow: 0 0 0 .2rem rgba(105, 108, 255, .15);
-            --bs-accordion-active-bg: #fff;
+            --bs-accordion-btn-focus-box-shadow: 0 0 0 .2rem var(--bs-primary-bg-subtle);
+            --bs-accordion-active-bg: var(--bs-paper-bg);
             --bs-accordion-active-color: var(--edit-text);
         }
 
         .profile-editor-accordion .accordion-item {
             overflow: hidden;
             border-radius: 12px;
-            background: #fff;
-            box-shadow: 0 2px 8px rgba(67, 68, 85, .035);
+            background: var(--bs-paper-bg);
+            box-shadow: var(--bs-box-shadow-sm);
         }
 
         .profile-editor-accordion .accordion-item + .accordion-item {
-            margin-top: 14px;
+            margin-top: 8px;
         }
 
         .profile-editor-accordion .accordion-button {
-            min-height: 72px;
-            padding: 16px 20px;
+            min-height: 50px;
+            padding: 8px 16px;
             font-weight: 600;
         }
 
@@ -124,9 +112,9 @@
 
         .edit-section-icon {
             display: inline-flex;
-            width: 38px;
-            height: 38px;
-            flex: 0 0 38px;
+            width: 32px;
+            height: 32px;
+            flex: 0 0 32px;
             align-items: center;
             justify-content: center;
             margin-right: 12px;
@@ -145,32 +133,36 @@
 
         .edit-section-description {
             display: block;
-            margin-top: 3px;
+            margin-top: 0;
             color: var(--edit-muted);
             font-size: 12px;
             font-weight: 400;
         }
 
         .profile-editor-accordion .accordion-body {
-            padding: 24px;
-            background-color: #fff;
+            padding: 10px 16px;
+            background-color: var(--bs-paper-bg);
+        }
+
+        .employee-edit-page #collapse-personal > .accordion-body {
+            padding-top: 4px;
         }
 
         .employee-edit-page .form-label {
-            margin-bottom: 7px;
-            color: #555968;
-            font-size: 12px;
+            margin-bottom: 2px;
+            color: var(--bs-body-color);
+            font-size: 11px;
             font-weight: 600;
         }
 
         .employee-edit-page .form-control,
         .employee-edit-page .form-select {
-            min-height: 42px;
-            border-color: #d9dee3;
+            min-height: 32px;
+            border-color: var(--bs-border-color);
             border-radius: 8px;
             color: var(--edit-text);
-            background-color: #fff;
-            font-size: 13px;
+            background-color: var(--bs-paper-bg);
+            font-size: 12px;
             transition: border-color .15s ease, box-shadow .15s ease;
         }
 
@@ -181,19 +173,19 @@
         .employee-edit-page .form-control:focus,
         .employee-edit-page .form-select:focus {
             border-color: var(--edit-accent);
-            box-shadow: 0 0 0 .2rem rgba(105, 108, 255, .12);
+            box-shadow: 0 0 0 .2rem var(--bs-primary-bg-subtle);
         }
 
         .employee-edit-page .form-control:disabled {
-            background-color: #f7f8fa;
-            color: #737887;
+            background-color: var(--bs-secondary-bg);
+            color: var(--bs-secondary-color);
         }
 
         .facility-entry {
-            padding: 18px;
-            border: 1px solid #e4e6e8;
+            padding: 10px;
+            border: 1px solid var(--bs-border-color);
             border-radius: 10px;
-            background: #fff;
+            background: var(--bs-paper-bg);
         }
 
         .edit-actionbar {
@@ -201,10 +193,10 @@
             z-index: 5;
             bottom: 1rem;
             padding: 12px 16px;
-            border: 1px solid rgba(223, 225, 232, .9);
+            border: 1px solid var(--bs-border-color);
             border-radius: 12px;
-            background: rgba(255, 255, 255, .96);
-            box-shadow: 0 6px 22px rgba(67, 68, 85, .1);
+            background: var(--bs-paper-bg);
+            box-shadow: var(--bs-box-shadow);
             backdrop-filter: blur(8px);
         }
 
@@ -297,13 +289,18 @@
                 <div class="small text-muted mb-1">HRD <span class="mx-1">/</span> Karyawan &amp; Departemen</div>
                 <h4 class="fw-bold mb-0">Edit Profil Karyawan</h4>
             </div>
-            <a href="{{ route('staff.show', $karyawanstaff->id) }}" class="btn btn-outline-secondary btn-sm">
-                <i class="bx bx-arrow-back me-1" aria-hidden="true"></i>Kembali ke profil
-            </a>
+            <div class="d-flex flex-wrap justify-content-end gap-2">
+                <a href="{{ route('staff.index') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bx bx-list-ul me-1" aria-hidden="true"></i>Kembali ke daftar karyawan
+                </a>
+                <a href="{{ route('staff.show', $karyawanstaff->id) }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bx bx-arrow-back me-1" aria-hidden="true"></i>Kembali ke profil
+                </a>
+            </div>
         </div>
 
-        <div class="card employee-edit-hero mb-4">
-            <div class="card-body employee-edit-hero-content p-4 p-md-5">
+        <div class="card employee-edit-hero mb-2">
+            <div class="card-body employee-edit-hero-content p-3">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                     <div class="d-flex align-items-center gap-3">
                         <div class="employee-edit-avatar" aria-hidden="true">
@@ -317,7 +314,7 @@
                         </div>
                     </div>
                 </div>
-                <p class="employee-edit-help small mb-0 mt-4">Pilih bagian yang ingin diperbarui. Bagian lain dapat dibuka kapan saja.</p>
+                <p class="employee-edit-help small mb-0 mt-2">Pilih bagian yang ingin diperbarui. Bagian lain dapat dibuka kapan saja.</p>
             </div>
         </div>
 
@@ -332,11 +329,11 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('staff.update', $karyawanstaff->id) }}">
+        <form method="POST" action="{{ route('staff.update', $karyawanstaff->id) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
-            <div class="accordion profile-editor-accordion mb-4" id="profileEditorAccordion">
+            <div class="accordion profile-editor-accordion mb-2" id="profileEditorAccordion">
             <section class="accordion-item">
                 <h2 class="accordion-header" id="heading-main">
                     <button class="accordion-button {{ $openSection === 'main' ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse"
@@ -348,18 +345,18 @@
                 <div id="collapse-main" class="accordion-collapse collapse {{ $openSection === 'main' ? 'show' : '' }}" aria-labelledby="heading-main"
                     data-bs-parent="#profileEditorAccordion">
                 <div class="accordion-body">
-                    <div class="row g-3">
-                        <div class="col-md-6">
+                    <div class="row g-2">
+                        <div class="col-md-6 col-xl">
                             <label for="nama" class="form-label">Nama lengkap</label>
-                            <input id="nama" name="nama" class="form-control" value="{{ old('nama', $karyawanstaff->nama) }}" required>
+                            <input id="nama" name="nama" class="form-control form-control-sm" value="{{ old('nama', $karyawanstaff->nama) }}" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 col-xl">
                             <label for="npk" class="form-label">NPK</label>
-                            <input id="npk" name="npk" class="form-control" value="{{ old('npk', $karyawanstaff->npk) }}" required>
+                            <input id="npk" name="npk" class="form-control form-control-sm" value="{{ old('npk', $karyawanstaff->npk) }}" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 col-xl">
                             <label for="departement" class="form-label">Departemen</label>
-                            <select id="departement" name="departement" class="form-select" required>
+                            <select id="departement" name="departement" class="form-select form-select-sm" required>
                                 <option value="">Pilih departemen</option>
                                 @foreach ($departements as $departement)
                                     <option value="{{ $departement }}"
@@ -369,34 +366,61 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 col-xl">
                             <label for="jabatan" class="form-label">Jabatan</label>
-                            <input id="jabatan" name="jabatan" class="form-control" value="{{ old('jabatan', $karyawanstaff->jabatan) }}" required>
+                            <input id="jabatan" name="jabatan" class="form-control form-control-sm" value="{{ old('jabatan', $karyawanstaff->jabatan) }}" required>
                         </div>
-                        <div class="col-md-3">
-                            <label for="tmk" class="form-label">Tanggal mulai kerja</label>
-                            <input id="tmk" type="date" name="tmk" class="form-control" value="{{ old('tmk', $karyawanstaff->tmk) }}" required>
+                        <div class="col-md-6 col-xl">
+                            <label for="tmk" class="form-label">Mulai kontrak</label>
+                            <input id="tmk" type="date" name="tmk" class="form-control form-control-sm" value="{{ old('tmk', $karyawanstaff->tmk) }}" required>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-6 col-xl">
+                            <label for="kontrak_berakhir" class="form-label">Kontrak berakhir</label>
+                            <input id="kontrak_berakhir" type="date" name="kontrak_berakhir"
+                                class="form-control form-control-sm @error('kontrak_berakhir') is-invalid @enderror"
+                                value="{{ old('kontrak_berakhir', $karyawanstaff->kontrak_berakhir) }}"
+                                min="{{ old('tmk', $karyawanstaff->tmk) }}">
+                            @error('kontrak_berakhir')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <div class="form-text">Kosongkan jika kontrak tidak memiliki tanggal akhir.</div>
+                        </div>
+                        <div class="col-md-6 col-xl">
+                            <label for="dokumen_kontrak" class="form-label">Dokumen kontrak</label>
+                            @if ($karyawanstaff->dokumen_kontrak)
+                                <div class="mb-1">
+                                    <a href="{{ route('staff.contract-document', $karyawanstaff) }}" target="_blank"
+                                        rel="noopener" class="small">
+                                        <i class="bx bx-file me-1" aria-hidden="true"></i>Lihat dokumen tersimpan
+                                    </a>
+                                </div>
+                            @endif
+                            <input id="dokumen_kontrak" type="file" name="dokumen_kontrak"
+                                class="form-control form-control-sm @error('dokumen_kontrak') is-invalid @enderror"
+                                accept=".pdf,.jpg,.jpeg,.png">
+                            @error('dokumen_kontrak')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <div class="form-text">PDF, JPG, atau PNG. Maksimal 10 MB. Kosongkan untuk mempertahankan dokumen saat ini.</div>
+                        </div>
+                        <div class="col-md-6 col-xl">
                             <label for="status" class="form-label">Status karyawan</label>
                             @php
                                 $editableStatuses = match ($karyawanstaff->status) {
-                                    'AKTIF' => ['AKTIF' => 'Aktif'],
+                                    'AKTIF' => ['AKTIF' => 'Aktif', 'TIDAK AKTIF' => 'Tidak aktif'],
                                     'OFFBOARDING' => ['OFFBOARDING' => 'Offboarding'],
                                     'ONBOARDING' => ['ONBOARDING' => 'Onboarding', 'TIDAK AKTIF' => 'Tidak aktif'],
                                     default => ['ONBOARDING' => 'Onboarding', 'AKTIF' => 'Aktif', 'TIDAK AKTIF' => 'Tidak aktif'],
                                 };
                             @endphp
-                            <select id="status" name="status" class="form-select" required>
+                            <select id="status" name="status" class="form-select form-select-sm" required>
                                 @foreach ($editableStatuses as $value => $label)
                                     <option value="{{ $value }}" @selected(old('status', in_array($karyawanstaff->status, ['TIDAK AKTIF', 'TIDAKAKTIF'], true) ? 'TIDAK AKTIF' : $karyawanstaff->status) === $value)>
                                         {{ $label }}
                                     </option>
                                 @endforeach
                             </select>
-                            @if ($karyawanstaff->status === 'AKTIF')
-                                <div class="form-text">Gunakan Mulai Offboarding untuk mencatat proses pengunduran diri.</div>
-                            @endif
+
                         </div>
                     </div>
                 </div>
@@ -414,15 +438,13 @@
                 <div id="collapse-personal" class="accordion-collapse collapse {{ $openSection === 'personal' ? 'show' : '' }}" aria-labelledby="heading-personal"
                     data-bs-parent="#profileEditorAccordion">
                 <div class="accordion-body">
-                    <div class="row g-3">
+                    <div class="row gx-2 gy-0 mt-0">
                         <div class="col-12">
-                            <h3 class="personal-form-section-title">Identitas diri</h3>
-                            <div class="row g-3">
-                                <div class="col-md-6">
+                            <h3 class="personal-form-section-title mb-1 lh-sm">Identitas diri</h3>
+                            <div class="row gx-2 gy-0 mt-0 row-gap-1">
+                                <div class="col-md-6 col-xl">
                                     <label class="form-label" for="personal-name">Nama sesuai identitas</label>
-                                    <input id="personal-name" class="form-control" value="{{ old('nama', $karyawanstaff->nama) }}" disabled>
-                                    <div class="form-text">Ubah nama melalui bagian Data utama karyawan.</div>
-                                </div>
+                                    <input id="personal-name" class="form-control form-control-sm" value="{{ old('nama', $karyawanstaff->nama) }}" disabled>                                </div>
                                 @foreach ([
                                     'nik' => ['NIK', 'text'],
                                     'birth_place' => ['Tempat lahir', 'text'],
@@ -432,90 +454,90 @@
                                     'religion' => ['Agama', 'text'],
                                     'blood_type' => ['Golongan darah', 'text'],
                                 ] as $key => [$label, $type])
-                                    <div class="col-md-6">
+                                    <div class="col-md-6 col-xl">
                                         <label for="personal-{{ $key }}" class="form-label">{{ $label }}</label>
                                         <input id="personal-{{ $key }}" type="{{ $type }}" name="profile[personal][{{ $key }}]"
-                                            class="form-control" value="{{ data_get($personalData, $key) }}">
+                                            class="form-control form-control-sm" value="{{ data_get($personalData, $key) }}">
                                     </div>
                                 @endforeach
                             </div>
                         </div>
 
-                        <div class="col-12 personal-form-section">
-                            <h3 class="personal-form-section-title">Kontak dan alamat</h3>
-                            <div class="row g-3">
+                        <div class="col-12 personal-form-section mt-2 pt-1">
+                            <h3 class="personal-form-section-title mt-0 mb-1 lh-sm">Kontak dan alamat</h3>
+                            <div class="row gx-2 gy-0 mt-0 row-gap-1">
                                 @foreach ([
                                     'phone' => ['Nomor telepon', 'tel'],
                                     'email' => ['Email pribadi', 'email'],
                                 ] as $key => [$label, $type])
-                                    <div class="col-md-6">
+                                    <div class="col-md-6 col-xl-3">
                                         <label for="personal-{{ $key }}" class="form-label">{{ $label }}</label>
                                         <input id="personal-{{ $key }}" type="{{ $type }}" name="profile[personal][{{ $key }}]"
-                                            class="form-control" value="{{ data_get($personalData, $key) }}">
+                                            class="form-control form-control-sm" value="{{ data_get($personalData, $key) }}">
                                     </div>
                                 @endforeach
-                                <div class="col-12">
+                                <div class="col-md-6 col-xl-3">
                                     <label for="personal-address" class="form-label">Alamat domisili</label>
-                                    <textarea id="personal-address" name="profile[personal][address]" class="form-control" rows="2">{{ data_get($personalData, 'address') }}</textarea>
+                                    <textarea id="personal-address" name="profile[personal][address]" class="form-control form-control-sm" rows="2">{{ data_get($personalData, 'address') }}</textarea>
                                 </div>
-                                <div class="col-12">
+                                <div class="col-md-6 col-xl-3">
                                     <label for="personal-ktp-address" class="form-label">Alamat KTP</label>
-                                    <textarea id="personal-ktp-address" name="profile[personal][ktp_address]" class="form-control" rows="2">{{ data_get($personalData, 'ktp_address') }}</textarea>
+                                    <textarea id="personal-ktp-address" name="profile[personal][ktp_address]" class="form-control form-control-sm" rows="2">{{ data_get($personalData, 'ktp_address') }}</textarea>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="col-12 personal-form-section">
-                            <h3 class="personal-form-section-title">Informasi rekening bank</h3>
-                            <div class="row g-3">
+                        <div class="col-12 personal-form-section mt-2 pt-1">
+                            <h3 class="personal-form-section-title mt-0 mb-1 lh-sm">Informasi rekening bank</h3>
+                            <div class="row gx-2 gy-0 mt-0 row-gap-1">
                                 @foreach ([
                                     'bank_name' => 'Nama bank',
                                     'bank_branch' => 'Cabang bank',
                                     'bank_account_number' => 'Nomor rekening',
                                     'bank_account_name' => 'Nama pemilik rekening',
                                 ] as $key => $label)
-                                    <div class="col-md-6">
+                                    <div class="col-md-6 col-xl-3">
                                         <label for="personal-{{ $key }}" class="form-label">{{ $label }}</label>
-                                        <input id="personal-{{ $key }}" name="profile[personal][{{ $key }}]" class="form-control"
+                                        <input id="personal-{{ $key }}" name="profile[personal][{{ $key }}]" class="form-control form-control-sm"
                                             value="{{ data_get($personalData, $key) }}">
                                     </div>
                                 @endforeach
                             </div>
                         </div>
 
-                        <div class="col-12 personal-form-section">
-                            <h3 class="personal-form-section-title">Pendidikan dan pengalaman</h3>
-                            <div class="row g-3">
+                        <div class="col-12 personal-form-section mt-2 pt-1">
+                            <h3 class="personal-form-section-title mt-0 mb-1 lh-sm">Pendidikan dan pengalaman</h3>
+                            <div class="row gx-2 gy-0 mt-0 row-gap-1">
                                 @foreach ([
                                     'education' => 'Pendidikan',
                                     'experience' => 'Pengalaman kerja',
                                     'additional_information' => 'Informasi tambahan',
                                 ] as $key => $label)
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <label for="personal-{{ $key }}" class="form-label">{{ $label }}</label>
-                                        <input id="personal-{{ $key }}" name="profile[personal][{{ $key }}]" class="form-control"
+                                        <input id="personal-{{ $key }}" name="profile[personal][{{ $key }}]" class="form-control form-control-sm"
                                             value="{{ data_get($personalData, $key) }}">
                                     </div>
                                 @endforeach
                             </div>
                         </div>
 
-                        <div class="col-12 personal-form-section">
-                            <h3 class="personal-form-section-title">Kontak darurat</h3>
-                            <div class="row g-3">
+                        <div class="col-12 personal-form-section mt-2 pt-1">
+                            <h3 class="personal-form-section-title mt-0 mb-1 lh-sm">Kontak darurat</h3>
+                            <div class="row gx-2 gy-0 mt-0 row-gap-1">
                                 <div class="col-md-4">
                                     <label for="emergency-name" class="form-label">Nama kontak darurat</label>
-                                    <input id="emergency-name" name="profile[personal][emergency_name]" class="form-control"
+                                    <input id="emergency-name" name="profile[personal][emergency_name]" class="form-control form-control-sm"
                                         value="{{ data_get($personalData, 'emergency_name') }}">
                                 </div>
                                 <div class="col-md-4">
                                     <label for="emergency-relationship" class="form-label">Hubungan</label>
-                                    <input id="emergency-relationship" name="profile[personal][emergency_relationship]" class="form-control"
+                                    <input id="emergency-relationship" name="profile[personal][emergency_relationship]" class="form-control form-control-sm"
                                         value="{{ data_get($personalData, 'emergency_relationship') }}">
                                 </div>
                                 <div class="col-md-4">
                                     <label for="emergency-phone" class="form-label">Telepon kontak darurat</label>
-                                    <input id="emergency-phone" name="profile[personal][emergency_phone]" class="form-control"
+                                    <input id="emergency-phone" name="profile[personal][emergency_phone]" class="form-control form-control-sm"
                                         value="{{ data_get($personalData, 'emergency_phone') }}">
                                 </div>
                             </div>
@@ -541,23 +563,20 @@
                     <div id="collapse-{{ $list }}" class="accordion-collapse collapse {{ $openSection === $list ? 'show' : '' }}" aria-labelledby="heading-{{ $list }}"
                         data-bs-parent="#profileEditorAccordion">
                     <div class="accordion-body">
-                        <div class="d-flex justify-content-end mb-3">
-                            <button type="button" class="btn btn-sm btn-outline-primary" data-add-row="{{ $list }}">Tambah baris</button>
-                        </div>
-                        <div class="row g-2" data-rows="{{ $list }}" data-next-index="{{ count($rows) }}">
+                        <div class="row gx-2 gy-0 row-gap-2" data-rows="{{ $list }}" data-next-index="{{ count($rows) }}">
                             @foreach ($rows as $index => $row)
                                 <div class="col-12 facility-entry" data-row>
-                                    <div class="row g-2">
+                                    <div class="row gx-2 gy-0 row-gap-1">
                                         @foreach ($repeaters[$list] as $field)
                                             @if ($field['type'] === 'hidden')
                                                 <input type="hidden"
                                                     name="profile[{{ $list }}][{{ $index }}][{{ $field['key'] }}]"
                                                     value="{{ old('profile.'.$list.'.'.$index.'.'.$field['key'], data_get($row, $field['key'])) }}">
                                             @else
-                                                <div class="col-md-{{ $field['key'] === 'catatan' ? '12' : '4' }}">
+                                                <div class="col-md-{{ $field['key'] === 'catatan' ? '12 col-xl' : '4 col-xl' }}">
                                                     <label class="form-label">{{ $field['name'] }}</label>
                                                     @if ($field['type'] === 'select')
-                                                        <select class="form-select"
+                                                        <select class="form-select form-select-sm"
                                                             name="profile[{{ $list }}][{{ $index }}][{{ $field['key'] }}]">
                                                             <option value="">Pilih asset</option>
                                                             @foreach ($assets as $asset)
@@ -568,15 +587,22 @@
                                                             @endforeach
                                                         </select>
                                                     @else
-                                                        <input type="{{ $field['type'] }}" class="form-control"
+                                                        <input type="{{ $field['type'] }}" class="form-control form-control-sm"
                                                             name="profile[{{ $list }}][{{ $index }}][{{ $field['key'] }}]"
                                                             value="{{ old('profile.'.$list.'.'.$index.'.'.$field['key'], data_get($row, $field['key'])) }}">
                                                     @endif
                                                 </div>
                                             @endif
                                         @endforeach
-                                        <div class="col-12 text-end">
-                                            <button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Hapus baris</button>
+                                        <div class="col-12 col-xl-auto align-self-end d-flex justify-content-end gap-1">
+                                            <button type="button" class="btn btn-sm btn-icon btn-outline-primary" data-add-row="{{ $list }}"
+                                                aria-label="Tambah baris fasilitas" title="Tambah baris">
+                                                <i class="bx bx-plus" aria-hidden="true"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-icon btn-outline-danger" data-remove-row
+                                                aria-label="Hapus baris fasilitas" title="Hapus baris">
+                                                <i class="bx bx-trash" aria-hidden="true"></i>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -584,16 +610,16 @@
                         </div>
                         <template data-row-template="{{ $list }}">
                             <div class="col-12 facility-entry" data-row>
-                                <div class="row g-2">
+                                <div class="row gx-2 gy-0 row-gap-1">
                                     @foreach ($repeaters[$list] as $field)
                                         @if ($field['type'] === 'hidden')
                                             <input type="hidden"
                                                 name="profile[{{ $list }}][__INDEX__][{{ $field['key'] }}]">
                                         @else
-                                            <div class="col-md-{{ $field['key'] === 'catatan' ? '12' : '4' }}">
+                                            <div class="col-md-{{ $field['key'] === 'catatan' ? '12 col-xl' : '4 col-xl' }}">
                                                 <label class="form-label">{{ $field['name'] }}</label>
                                                 @if ($field['type'] === 'select')
-                                                    <select class="form-select"
+                                                    <select class="form-select form-select-sm"
                                                         name="profile[{{ $list }}][__INDEX__][{{ $field['key'] }}]">
                                                         <option value="">Pilih asset</option>
                                                         @foreach ($assets as $asset)
@@ -601,14 +627,21 @@
                                                         @endforeach
                                                     </select>
                                                 @else
-                                                    <input type="{{ $field['type'] }}" class="form-control"
+                                                    <input type="{{ $field['type'] }}" class="form-control form-control-sm"
                                                         name="profile[{{ $list }}][__INDEX__][{{ $field['key'] }}]">
                                                 @endif
                                             </div>
                                         @endif
                                     @endforeach
-                                    <div class="col-12 text-end">
-                                        <button type="button" class="btn btn-sm btn-outline-danger" data-remove-row>Hapus baris</button>
+                                    <div class="col-12 col-xl-auto align-self-end d-flex justify-content-end gap-1">
+                                        <button type="button" class="btn btn-sm btn-icon btn-outline-primary" data-add-row="{{ $list }}"
+                                            aria-label="Tambah baris fasilitas" title="Tambah baris">
+                                            <i class="bx bx-plus" aria-hidden="true"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-icon btn-outline-danger" data-remove-row
+                                            aria-label="Hapus baris fasilitas" title="Hapus baris">
+                                            <i class="bx bx-trash" aria-hidden="true"></i>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -633,19 +666,19 @@
     </div>
 
     <script>
-        document.querySelectorAll('[data-add-row]').forEach((button) => {
-            button.addEventListener('click', () => {
-                const list = button.dataset.addRow;
+        document.addEventListener('click', (event) => {
+            const addButton = event.target.closest('[data-add-row]');
+            if (addButton) {
+                const list = addButton.dataset.addRow;
                 const container = document.querySelector(`[data-rows="${list}"]`);
                 const template = document.querySelector(`[data-row-template="${list}"]`);
                 const index = Number(container.dataset.nextIndex);
                 container.dataset.nextIndex = index + 1;
                 const html = template.innerHTML.replace(/__INDEX__/g, index);
                 container.insertAdjacentHTML('beforeend', html);
-            });
-        });
+                return;
+            }
 
-        document.addEventListener('click', (event) => {
             const button = event.target.closest('[data-remove-row]');
             if (button) {
                 button.closest('[data-row]').remove();
