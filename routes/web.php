@@ -121,26 +121,10 @@ Route::put('/offboarding/tasks/{offboardingTask}', [OffboardingController::class
 Route::patch('/offboarding/tasks/{offboardingTask}/toggle', [OffboardingController::class, 'toggleTask'])->name('offboarding.tasks.toggle');
 
 Route::resource('training', TrainingController::class);
-    // ->only(['index', 'show', 'store', 'update', 'destroy']);
-// Route::get('/training', [TrainingController::class, 'index'])->name('training.index');
-// Route::get('/training/{training}', [TrainingController::class, 'show'])->name('training.show');
-// Route::post('/training', [TrainingController::class, 'store'])->name('training.store');
-// Route::put('/training/{training}', [TrainingController::class, 'update'])->name('training.update');
-// Route::delete('/training/{training}', [TrainingController::class, 'destroy'])->name('training.destroy');
-
 
 Route::resource('departemen', DepartemenController::class);
-    // ->only(['index', 'store', 'update', 'destroy']);
-// Route::get('/departemen', [DepartemenController::class, 'index'])->name('departemen.index');
-// Route::post('/departemen', [DepartemenController::class, 'store'])->name('departemen.store');
-// Route::put('/departemen/{departemen}', [DepartemenController::class, 'update'])->name('departemen.update');
-// Route::delete('/departemen/{departemen}', [DepartemenController::class, 'destroy'])->name('departemen.destroy');
 
 Route::resource('asset', AssetController::class);
-    // ->only(['index', 'store', 'update']);
-// Route::get('/asset', [AssetController::class, 'index'])->name('asset.index');
-// Route::post('/asset', [AssetController::class, 'store'])->name('asset.store');
-// Route::put('/asset/{asset}', [AssetController::class, 'update'])->name('asset.update');
 
 
 Route::get('/karyawan', [KaryawanController::class, 'index'])->name('karyawan.index');
